@@ -53,7 +53,7 @@ plan.md                 original design plan
 ```bash
 sudo dnf copr enable sdegler/hyprland
 sudo dnf install hyprland xdg-desktop-portal-hyprland hyprlock hyprpolkitagent \
-    quickshell kitty fastfetch rofi neovim grim slurp wl-clipboard brightnessctl playerctl \
+    quickshell kitty fastfetch rofi neovim grim wl-clipboard ImageMagick brightnessctl playerctl \
     hypridle cliphist satty loupe zoxide fzf fd-find
 # optional prompt: sudo dnf copr enable atim/starship && sudo dnf install starship
 # optional, for the GPU mode switch: envycontrol
@@ -131,12 +131,27 @@ Log out, click the gear icon, choose **Hyprland**.
 
 Log out, restart, shut down, restart to another OS and firmware setup ask first and show which apps will close. Lock and suspend act at once. From a script: `qs -p ~/.config/hypr/shell ipc call power ask reboot`.
 
-### Screenshots
+### Screenshots (like GNOME's)
 
 | Key | Action |
 |---|---|
-| `Print` or `Super+Shift+S` | Select an area: saved to `~/Pictures/Screenshots` and copied; the notification offers Open / Edit / Folder |
-| `Shift+Print` | Whole screen |
+| `Print` or `Super+Shift+S` | Screenshot UI over a frozen screen: Selection, Screen or Window |
+| `Shift+Print` | Whole screen at once |
+| `Alt+Print` | Active window at once |
+
+In the screenshot UI nothing is taken when you let go of the mouse; press the capture button, `Enter` or `Space` (or double-click).
+
+| Key / mouse | Action |
+|---|---|
+| Drag | New selection; drag inside it to move, drag the handles to resize (it is remembered next time) |
+| `Arrows` / `Shift+Arrows` | Move the selection 1 px / 10 px |
+| `Ctrl+Arrows` | Resize the selection |
+| `S` / `C` / `W` | Selection / Screen / Window mode |
+| Click, `Tab` or arrows (Window mode) | Pick a window |
+| `P` or pointer button | Include the mouse pointer |
+| `Esc` or ✕ | Close |
+
+Saved as `~/Pictures/Screenshots/Screenshot From <date> <time>.png`, copied to the clipboard; the notification offers Open, Edit (Satty) and Show in Files.
 
 ### Hardware keys
 

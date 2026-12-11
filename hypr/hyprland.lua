@@ -208,9 +208,11 @@ hl.bind(mod .. " + SHIFT + E", hl.dsp.exec_cmd(ipc .. "toggle session"))  -- loc
 hl.bind(mod .. " + GRAVE",  hl.dsp.workspace.toggle_special("term"))  -- scratchpad terminal (Super+`)
 hl.bind(mod .. " + M",      hl.dsp.workspace.toggle_special("music"))  -- show / hide the background audio player
 hl.bind(mod .. " + P",      hl.dsp.exec_cmd(H .. "/scripts/projects.sh"))
-hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd(shot .. " area"))
-hl.bind("Print",              hl.dsp.exec_cmd(shot .. " area"))
+-- screenshots like GNOME: Print opens the screenshot UI; Shift+Print whole screen, Alt+Print active window
+hl.bind("Print",              hl.dsp.exec_cmd("qs -p " .. H .. "/shell ipc call shot open"))
+hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd("qs -p " .. H .. "/shell ipc call shot open"))
 hl.bind("SHIFT + Print",      hl.dsp.exec_cmd(shot .. " full"))
+hl.bind("ALT + Print",        hl.dsp.exec_cmd(shot .. " window"))
 
 for _, d in ipairs({ "left", "right", "up", "down" }) do
     hl.bind(mod .. " + " .. d, hl.dsp.focus({ direction = d }))
