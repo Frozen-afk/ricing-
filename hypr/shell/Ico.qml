@@ -4,7 +4,7 @@ import QtQuick
 Text {
     color: Theme.text
     font.family: Theme.mono
-    font.pixelSize: 16
+    font.pixelSize: Theme.fs(16)
     verticalAlignment: Text.AlignVCenter
     horizontalAlignment: Text.AlignHCenter
 }

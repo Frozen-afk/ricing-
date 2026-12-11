@@ -9,11 +9,11 @@ import Quickshell.Hyprland
 PanelWindow {
     required property var modelData
     screen: modelData
-    visible: Notifs.popups.length > 0 && !Sys.dashOpen && Hyprland.monitorFor(screen) === Hyprland.focusedMonitor
+    visible: Notifs.popups.length > 0 && Sys.panel === "" && Hyprland.monitorFor(screen) === Hyprland.focusedMonitor
 
     anchors { top: true; right: true }
     margins { top: 16; right: 16 }
-    implicitWidth: 380
+    implicitWidth: Theme.fs(340)
     implicitHeight: list.implicitHeight
     exclusiveZone: 0
     color: "transparent"
@@ -44,12 +44,12 @@ PanelWindow {
                     IconImage {
                         Layout.alignment: Qt.AlignTop
                         implicitSize: 36
-                        source: toast.modelData.image || Quickshell.iconPath(toast.modelData.appIcon || toast.modelData.desktopEntry, "dialog-information")
+                        source: Notifs.iconFor(toast.modelData)
                     }
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 2
-                        Label { Layout.fillWidth: true; text: toast.modelData.summary; font.weight: Font.DemiBold; font.pixelSize: 14 }
+                        Label { Layout.fillWidth: true; text: toast.modelData.summary; font.weight: Font.DemiBold; font.pixelSize: Theme.fs(14) }
                         Label { Layout.fillWidth: true; text: toast.modelData.body; color: Theme.muted; visible: text !== ""
                                 wrapMode: Text.Wrap; maximumLineCount: 3; textFormat: Text.PlainText }
                         Row {
@@ -61,7 +61,7 @@ PanelWindow {
                                     required property var modelData
                                     height: 26; width: aLabel.implicitWidth + 24; radius: 13
                                     gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: Theme.mauve } GradientStop { position: 1; color: Theme.sapphire } }
-                                    Label { id: aLabel; anchors.centerIn: parent; text: modelData.text; color: Theme.base; font.weight: Font.DemiBold; font.pixelSize: 12 }
+                                    Label { id: aLabel; anchors.centerIn: parent; text: modelData.text; color: Theme.base; font.weight: Font.DemiBold; font.pixelSize: Theme.fs(12) }
                                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: modelData.invoke() }
                                 }
                             }

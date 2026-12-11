@@ -3,17 +3,42 @@
 
 local H = os.getenv("HOME") .. "/.config/hypr"
 
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+-- scale 1 matches your GNOME setup (GNOME enlarges text 1.25x, and GTK apps here pick that up too).
+-- Auto picked 1.5 on this screen, which made everything, the cursor included, oversized. Try 1.25 if 1 feels small.
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 
 ------------------------------------------------------------------
 -- Environment (only inside this session)
 ------------------------------------------------------------------
-hl.env("XCURSOR_SIZE", "24")
-hl.env("HYPRCURSOR_SIZE", "24")
+-- Cursor theme and size come from GNOME (Settings > Appearance / Accessibility).
+local function gnome(key, fallback)
+    local ok, f = pcall(io.popen, "gsettings get org.gnome.desktop.interface " .. key .. " 2>/dev/null")
+    if not ok or not f then return fallback end
+    local v = (f:read("*l") or ""):gsub("'", "")
+    f:close()
+    return v ~= "" and v or fallback
+end
+-- Bibata Modern Classic is the cursor you use in GNOME (in ~/.icons); size comes from GNOME.
+local cursorTheme = "Bibata-Modern-Classic"
+local cursorSize  = gnome("cursor-size", "24")
+hl.env("XCURSOR_THEME", cursorTheme)
+hl.env("XCURSOR_SIZE", cursorSize)
+hl.env("HYPRCURSOR_SIZE", cursorSize)
 hl.env("KITTY_CONFIG_DIRECTORY", H .. "/kitty")   -- rice kitty, your GNOME kitty config stays as is
 hl.env("NVIM_APPNAME", "nvim-rice")               -- rice neovim lives in ~/.config/nvim-rice
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("GDK_BACKEND", "wayland,x11,*")
+
+-- In envycontrol "nvidia" mode the NVIDIA card drives the display and needs these.
+local ok, f = pcall(io.popen, "envycontrol --query 2>/dev/null")
+if ok and f then
+    if f:read("*l") == "nvidia" then
+        hl.env("LIBVA_DRIVER_NAME", "nvidia")
+        hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
+        hl.env("NVD_BACKEND", "direct")
+    end
+    f:close()
+end
 
 local terminal = "kitty"
 local launcher = "rofi -show drun -config " .. H .. "/rofi/config.rasi"
@@ -23,7 +48,11 @@ local shell    = "qs -p " .. H .. "/shell"
 -- Autostart
 ------------------------------------------------------------------
 hl.on("hyprland.start", function()
-    hl.exec_cmd(shell)                          -- wallpaper, bar, dashboard, notifications
+    -- GNOME font, text size and cursor into kitty/rofi/hyprlock, then the shell
+    hl.exec_cmd(H .. "/scripts/gnome-sync.sh; " .. shell)
+    -- optional extras, started only when installed
+    hl.exec_cmd("command -v hypridle >/dev/null && hypridle -c " .. H .. "/hypridle.conf")
+    hl.exec_cmd("command -v cliphist >/dev/null && wl-paste --watch cliphist store")
     if not os.getenv("RICE_TEST") then           -- skipped when test-running nested inside GNOME
         hl.exec_cmd("/usr/libexec/hyprpolkitagent")
     end
@@ -129,20 +158,27 @@ hl.window_rule({ name = "float-dialogs", match = { class = "^(pavucontrol|nm-con
 -- Keybinds (SUPER = Windows key)
 ------------------------------------------------------------------
 local mod = "SUPER"
-local ipc = shell .. " ipc call "
+local ipc = shell .. " ipc call panel "
+local shot = H .. "/scripts/screenshot.sh"
+local clip = "cliphist list | rofi -dmenu -p Clipboard -config " .. H .. "/rofi/config.rasi | cliphist decode | wl-copy"
 
 hl.bind(mod .. " + RETURN", hl.dsp.exec_cmd(terminal))
 hl.bind(mod .. " + SPACE",  hl.dsp.exec_cmd(launcher))
-hl.bind(mod .. " + D",      hl.dsp.exec_cmd(ipc .. "dash toggle"))
+hl.bind(mod .. " + D",      hl.dsp.exec_cmd(ipc .. "toggle system"))
+hl.bind(mod .. " + N",      hl.dsp.exec_cmd(ipc .. "toggle notifs"))
+hl.bind(mod .. " + A",      hl.dsp.exec_cmd(ipc .. "toggle quick"))
+hl.bind(mod .. " + C",      hl.dsp.exec_cmd(ipc .. "toggle calendar"))
 hl.bind(mod .. " + Q",      hl.dsp.window.close())
 hl.bind(mod .. " + E",      hl.dsp.exec_cmd("nautilus"))
-hl.bind(mod .. " + V",      hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mod .. " + V",      hl.dsp.exec_cmd(clip))      -- clipboard history (needs cliphist)
+hl.bind(mod .. " + SHIFT + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mod .. " + F",      hl.dsp.window.fullscreen())
 hl.bind(mod .. " + J",      hl.dsp.layout("togglesplit"))
-hl.bind(mod .. " + L",      hl.dsp.exec_cmd("hyprlock -c " .. H .. "/hyprlock.conf"))
+hl.bind(mod .. " + L",      hl.dsp.exec_cmd("pidof hyprlock || hyprlock -c " .. H .. "/hyprlock.conf"))
 hl.bind(mod .. " + SHIFT + E", hl.dsp.exit())
-hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd("grim -g \"$(slurp)\" - | wl-copy"))
-hl.bind("Print", hl.dsp.exec_cmd("mkdir -p ~/Pictures/Screenshots && grim ~/Pictures/Screenshots/$(date +%F_%H-%M-%S).png"))
+hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd(shot .. " area"))
+hl.bind("Print",              hl.dsp.exec_cmd(shot .. " area"))
+hl.bind("SHIFT + Print",      hl.dsp.exec_cmd(shot .. " full"))
 
 for _, d in ipairs({ "left", "right", "up", "down" }) do
     hl.bind(mod .. " + " .. d, hl.dsp.focus({ direction = d }))

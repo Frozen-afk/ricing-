@@ -13,12 +13,12 @@ Card {
 
         RowLayout {
             Layout.fillWidth: true
-            Label { text: "System"; font.pixelSize: 15; font.weight: Font.DemiBold }
+            Label { text: "System"; font.pixelSize: Theme.fs(15); font.weight: Font.DemiBold }
             Item { Layout.fillWidth: true }
-            Ico { text: Theme.icon.temp; color: Theme.peach; font.pixelSize: 14 }
+            Ico { text: Theme.icon.temp; color: Theme.peach; font.pixelSize: Theme.fs(14) }
             Label { text: "CPU " + Sys.s.cpuTemp + "°C"; color: Theme.muted }
             Label { text: "  SYS " + Sys.s.sysTemp + "°C"; color: Theme.muted }
-            Ico { text: Theme.icon.timer; color: Theme.sapphire; font.pixelSize: 14; Layout.leftMargin: 10 }
+            Ico { text: Theme.icon.timer; color: Theme.sapphire; font.pixelSize: Theme.fs(14); Layout.leftMargin: 10 }
             Label { text: Sys.uptimeText(); color: Theme.muted }
         }
 
@@ -34,11 +34,11 @@ Card {
 
         RowLayout {
             Layout.fillWidth: true
-            Label { text: "Network · last 60 s"; color: Theme.muted; font.pixelSize: 12 }
+            Label { text: "Network · last 60 s"; color: Theme.muted; font.pixelSize: Theme.fs(12) }
             Item { Layout.fillWidth: true }
-            Ico { text: Theme.icon.down; color: Theme.mauve; font.pixelSize: 14 }
+            Ico { text: Theme.icon.down; color: Theme.mauve; font.pixelSize: Theme.fs(14) }
             Label { text: Sys.rate(Sys.s.down) }
-            Ico { text: Theme.icon.up; color: Theme.sapphire; font.pixelSize: 14; Layout.leftMargin: 8 }
+            Ico { text: Theme.icon.up; color: Theme.sapphire; font.pixelSize: Theme.fs(14); Layout.leftMargin: 8 }
             Label { text: Sys.rate(Sys.s.up) }
         }
         Spark {

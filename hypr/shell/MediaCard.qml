@@ -79,7 +79,7 @@ Card {
                 Ico {
                     anchors.centerIn: parent
                     visible: art.status !== Image.Ready
-                    text: Theme.icon.music; font.pixelSize: 40; color: Theme.base
+                    text: Theme.icon.music; font.pixelSize: Theme.fs(40); color: Theme.base
                 }
             }
         }
@@ -87,11 +87,11 @@ Card {
         Column {
             Layout.fillWidth: true
             spacing: 2
-            Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; font.pixelSize: 14; font.weight: Font.DemiBold
+            Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; font.pixelSize: Theme.fs(14); font.weight: Font.DemiBold
                     text: card.has ? (card.player.trackTitle || "Unknown title") : "Nothing playing" }
             Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; color: Theme.muted
                     text: card.has ? (card.player.trackArtist || "Unknown artist") : "Start music in any player" }
-            Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; color: Theme.faint; font.pixelSize: 11
+            Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; color: Theme.faint; font.pixelSize: Theme.fs(11)
                     text: card.has ? card.player.identity : ""; visible: text !== "" }
         }
 
@@ -132,8 +132,8 @@ Card {
             }
             Item {
                 width: parent.width; height: 14
-                Label { text: card.fmt(card.player?.position ?? 0); font.pixelSize: 11; color: Theme.muted }
-                Label { anchors.right: parent.right; text: card.fmt(card.player?.length ?? 0); font.pixelSize: 11; color: Theme.muted }
+                Label { text: card.fmt(card.player?.position ?? 0); font.pixelSize: Theme.fs(11); color: Theme.muted }
+                Label { anchors.right: parent.right; text: card.fmt(card.player?.length ?? 0); font.pixelSize: Theme.fs(11); color: Theme.muted }
             }
         }
 
@@ -143,7 +143,7 @@ Card {
             component Btn: Ico {
                 property bool active: false
                 signal clicked()
-                font.pixelSize: 18
+                font.pixelSize: Theme.fs(18)
                 color: active ? Theme.mauve : Theme.muted
                 anchors.verticalCenter: parent.verticalCenter
                 MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
@@ -154,7 +154,7 @@ Card {
             Rectangle {
                 width: 40; height: 40; radius: 20
                 gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: Theme.mauve } GradientStop { position: 1; color: Theme.sapphire } }
-                Ico { anchors.centerIn: parent; color: Theme.base; font.pixelSize: 20
+                Ico { anchors.centerIn: parent; color: Theme.base; font.pixelSize: Theme.fs(20)
                       text: card.player?.isPlaying ? Theme.icon.pause : Theme.icon.play }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: card.player?.togglePlaying() }
             }

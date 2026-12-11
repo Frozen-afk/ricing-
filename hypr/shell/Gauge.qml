@@ -33,8 +33,8 @@ Column {
         }
         Column {
             anchors.centerIn: parent
-            Label { text: g.text; font.pixelSize: 17; font.weight: Font.DemiBold; anchors.horizontalCenter: parent.horizontalCenter }
-            Label { text: g.label; color: Theme.muted; font.pixelSize: 11; anchors.horizontalCenter: parent.horizontalCenter }
+            Label { text: g.text; font.pixelSize: Theme.fs(17); font.weight: Font.DemiBold; anchors.horizontalCenter: parent.horizontalCenter }
+            Label { text: g.label; color: Theme.muted; font.pixelSize: Theme.fs(11); anchors.horizontalCenter: parent.horizontalCenter }
         }
     }
     Spark { width: 84; height: 22; values: g.history; color1: Theme.level(g.value) }

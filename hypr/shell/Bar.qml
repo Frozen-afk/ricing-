@@ -17,7 +17,7 @@ PanelWindow {
 
     anchors { top: true; left: true; right: true }
     margins { top: 10; left: 16; right: 16 }
-    implicitHeight: 44
+    implicitHeight: Math.max(44, Theme.fs(38))   // grows with GNOME text size
     exclusiveZone: implicitHeight - 4      // 12px gap to windows below (Hyprland adds gaps_out)
     color: "transparent"
     WlrLayershell.namespace: "rice-bar"
@@ -31,8 +31,8 @@ PanelWindow {
     PwObjectTracker { objects: [bar.sink] }
 
     component Pill: Rectangle {
-        height: 44
-        radius: 22
+        height: bar.implicitHeight
+        radius: height / 2
         color: Theme.panel
         border.width: 1
         border.color: Theme.border
@@ -40,10 +40,12 @@ PanelWindow {
 
     // ---------------- left: logo + workspaces, window title
     Row {
+        id: leftRow
         anchors.left: parent.left
         spacing: 8
 
         Pill {
+            id: wsPill
             width: wsRow.width + 16
             Row {
                 id: wsRow
@@ -53,8 +55,8 @@ PanelWindow {
                 Rectangle {
                     width: 30; height: 30; radius: 15
                     color: logoMa.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
-                    Ico { anchors.centerIn: parent; text: Theme.icon.fedora; font.pixelSize: 18; color: Theme.sapphire }
-                    MouseArea { id: logoMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Sys.dashOpen = !Sys.dashOpen }
+                    Ico { anchors.centerIn: parent; text: Theme.icon.fedora; font.pixelSize: Theme.fs(18); color: Theme.sapphire }
+                    MouseArea { id: logoMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Sys.toggle("system") }
                 }
 
                 Repeater {
@@ -68,8 +70,8 @@ PanelWindow {
                         readonly property var apps: w ? w.toplevels.values.slice(0, 3) : []
 
                         anchors.verticalCenter: parent.verticalCenter
-                        height: 26; radius: 13
-                        width: active ? Math.max(44, appRow.width + 20) : 26
+                        height: Theme.fs(24); radius: height / 2
+                        width: active ? Math.max(Theme.fs(40), appRow.width + 20) : height
                         Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
                         color: active ? "transparent" : (wsMa.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent")
                         gradient: active ? accent : null
@@ -83,6 +85,7 @@ PanelWindow {
                                 model: ws.apps
                                 IconImage {
                                     required property var modelData
+                                    visible: appId !== ""
                                     readonly property string appId: modelData.wayland?.appId ?? ""
                                     implicitSize: 16
                                     source: Quickshell.iconPath(DesktopEntries.heuristicLookup(appId)?.icon ?? appId, "application-x-executable")
@@ -93,7 +96,7 @@ PanelWindow {
                             visible: !appRow.visible
                             anchors.centerIn: parent
                             text: ws.wsId
-                            font.pixelSize: 12; font.weight: ws.active ? Font.Bold : Font.Normal
+                            font.pixelSize: Theme.fs(12); font.weight: ws.active ? Font.Bold : Font.Normal
                             color: ws.active ? Theme.base : ws.w ? Theme.text : Theme.faint
                         }
                         Rectangle {   // occupied dot
@@ -112,7 +115,7 @@ PanelWindow {
 
         Pill {
             visible: title.text !== ""
-            width: Math.min(title.implicitWidth + 32, bar.width * 0.22)
+            width: Math.max(0, Math.min(title.implicitWidth + 32, clockPill.x - wsPill.width - leftRow.spacing - Theme.gap))
             Label {
                 id: title
                 anchors { fill: parent; leftMargin: 16; rightMargin: 16 }
@@ -137,20 +140,21 @@ PanelWindow {
         Row {
             id: clockRow
             anchors.centerIn: parent; spacing: 10
-            Label { text: Qt.formatDateTime(clock.date, "HH:mm"); font.pixelSize: 15; font.weight: Font.DemiBold }
+            Label { text: Qt.formatDateTime(clock.date, "HH:mm"); font.pixelSize: Theme.fs(15); font.weight: Font.DemiBold }
             Label { text: "·"; color: Theme.faint }
             Label { text: Qt.formatDateTime(clock.date, "ddd, MMM d"); color: Theme.muted }
             Label { text: "·"; color: Theme.faint; visible: Sys.weatherText !== "" }
             Ico { text: Sys.weatherIcon; color: Theme.yellow; visible: Sys.weatherText !== ""; anchors.verticalCenter: parent.verticalCenter }
             Label { text: Sys.weatherText; color: Theme.muted; visible: text !== "" }
         }
-        MouseArea { id: clockMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Sys.dashOpen = !Sys.dashOpen }
+        MouseArea { id: clockMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Sys.toggle("calendar") }
     }
 
     // ---------------- right: glance stats, tray, bell, avatar
     Pill {
         anchors.right: parent.right
         width: rightRow.width + 24
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Sys.toggle("quick") }
         Row {
             id: rightRow
             anchors.verticalCenter: parent.verticalCenter
@@ -158,12 +162,12 @@ PanelWindow {
 
             Row {
                 spacing: 5; anchors.verticalCenter: parent.verticalCenter
-                Ico { text: Theme.icon.cpu; color: Theme.level(Sys.s.cpu); font.pixelSize: 15 }
+                Ico { text: Theme.icon.cpu; color: Theme.level(Sys.s.cpu); font.pixelSize: Theme.fs(15) }
                 Label { text: Sys.s.cpu + "%" }
             }
             Row {
                 spacing: 5; anchors.verticalCenter: parent.verticalCenter
-                Ico { text: Theme.icon.ram; color: Theme.level(Sys.memPct); font.pixelSize: 15 }
+                Ico { text: Theme.icon.ram; color: Theme.level(Sys.memPct); font.pixelSize: Theme.fs(15) }
                 Label { text: Sys.gib(Sys.s.memUsed) + "/" + Math.round(Sys.s.memTotal / 1073741824) + " GB" }
             }
 
@@ -188,7 +192,7 @@ PanelWindow {
                         }
                     }
                     Ico {
-                        anchors.centerIn: parent; font.pixelSize: 10; color: Theme.yellow
+                        anchors.centerIn: parent; font.pixelSize: Theme.fs(10); color: Theme.yellow
                         text: Theme.icon.charging
                         visible: bar.bat && bar.bat.state === UPowerDeviceState.Charging
                     }
@@ -221,6 +225,12 @@ PanelWindow {
                 }
             }
 
+            Ico {
+                visible: Sys.caffeine
+                text: Theme.icon.coffee; color: Theme.peach
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
             // bell + badge
             Item {
                 width: 20; height: 20; anchors.verticalCenter: parent.verticalCenter
@@ -229,9 +239,9 @@ PanelWindow {
                     visible: Notifs.count > 0
                     x: 10; y: -5; height: 15; width: Math.max(15, badge.implicitWidth + 8); radius: 8
                     color: Theme.red
-                    Label { id: badge; anchors.centerIn: parent; text: Notifs.count; color: Theme.base; font.pixelSize: 10; font.weight: Font.Bold }
+                    Label { id: badge; anchors.centerIn: parent; text: Notifs.count; color: Theme.base; font.pixelSize: Theme.fs(10); font.weight: Font.Bold }
                 }
-                MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: Sys.dashOpen = !Sys.dashOpen }
+                MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: Sys.toggle("notifs") }
             }
 
             ClippingRectangle {
@@ -240,7 +250,7 @@ PanelWindow {
                 color: Theme.surface
                 border.width: 1; border.color: Theme.mauve
                 Image { anchors.fill: parent; source: "file:///var/lib/AccountsService/icons/" + Quickshell.env("USER"); fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(60, 60) }
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Sys.dashOpen = !Sys.dashOpen }
+                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Sys.toggle("quick") }
             }
         }
     }
@@ -257,5 +267,27 @@ PanelWindow {
         running: bar.player?.isPlaying ?? false
         interval: 1000; repeat: true
         onTriggered: bar.player.positionChanged()
+    }
+
+    // Caffeine: block idle lock/suspend while on
+    IdleInhibitor { window: bar; enabled: Sys.caffeine }
+
+    // ---------------- popups
+    Popup {
+        bar: bar; name: "system"; side: "left"
+        SystemCard { Layout.preferredWidth: Theme.fs(440) }
+        MediaCard { Layout.preferredWidth: Theme.fs(440); Layout.preferredHeight: Theme.fs(290) }
+    }
+    Popup {
+        bar: bar; name: "calendar"; side: "center"
+        CalendarCard { Layout.preferredWidth: Theme.fs(290); Layout.preferredHeight: Theme.fs(270 + upcoming.length * 24) }
+    }
+    Popup {
+        bar: bar; name: "notifs"; side: "right"
+        NotifCard { Layout.preferredWidth: Theme.fs(340) }
+    }
+    Popup {
+        bar: bar; name: "quick"; side: "right"
+        QuickCard { Layout.preferredWidth: Theme.fs(380) }
     }
 }

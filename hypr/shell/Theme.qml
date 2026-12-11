@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 // Catppuccin Mocha tokens from plan.md, section 2.
 Singleton {
@@ -27,8 +28,29 @@ Singleton {
     readonly property int gap: 12
     readonly property int pad: 14
 
-    readonly property string ui: "Inter"
-    readonly property string mono: "JetBrainsMono Nerd Font"
+    // UI font and text size follow GNOME (font-name, Accessibility > Large Text), read at start.
+    property string ui: "Inter"
+    property int uiWeight: Font.Medium
+    property real textScale: 1
+    readonly property string mono: "JetBrainsMono Nerd Font"     // icons need the Nerd Font glyphs
+    function fs(px) { return Math.round(px * textScale) }
+
+    Process {
+        running: true
+        command: ["sh", "-c", "gsettings get org.gnome.desktop.interface font-name; gsettings get org.gnome.desktop.interface text-scaling-factor"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const [font, scale] = text.trim().split("\n").map(l => l.replace(/'/g, ""))
+                const f = font.split(" @")[0].replace(/\s+[\d.]+$/, "")       // drop axes and size
+                const weights = { Thin: Font.Thin, ExtraLight: Font.ExtraLight, Light: Font.Light, Regular: Font.Normal,
+                                  Medium: Font.Medium, SemiBold: Font.DemiBold, Bold: Font.Bold, ExtraBold: Font.ExtraBold, Black: Font.Black }
+                const m = f.match(/^(.*?)\s+(Thin|ExtraLight|Light|Regular|Medium|SemiBold|Bold|ExtraBold|Black)$/)
+                if (f) ui = m ? m[1] : f
+                if (m) uiWeight = weights[m[2]]
+                textScale = parseFloat(scale) || 1
+            }
+        }
+    }
 
     // status color for a 0-100 load value
     function level(v) { return v >= 85 ? red : v >= 60 ? yellow : green }
@@ -42,7 +64,8 @@ Singleton {
         next: "\u{f04ad}", prev: "\u{f04ae}", shuffle: "\u{f049f}", repeat: "\u{f0456}",
         lock: "\u{f033e}", logout: "\u{f0343}", sleep: "\u{f0904}", reboot: "\u{f0709}", power: "\u{f0425}",
         bright: "\u{f00df}", perf: "\u{f04c5}", down: "\u{f01da}", up: "\u{f0552}", close: "\u{f0156}",
-        calendar: "\u{f00ed}", charging: "\u{f140b}",
+        calendar: "\u{f00ed}", charging: "\u{f140b}", coffee: "\u{f0176}", gpuSwitch: "\u{f0fb2}",
+        windows: "\u{f05b3}", chip: "\u{f061a}", firmware: "\u{f0493}", fedora2: "\uf30a", clipboard: "\u{f014d}",
         sunny: "\u{f0599}", night: "\u{f0594}", partly: "\u{f0595}", cloudy: "\u{f0590}",
         rain: "\u{f0597}", snow: "\u{f0598}", fog: "\u{f0591}", storm: "\u{f0593}"
     })

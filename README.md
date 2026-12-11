@@ -9,12 +9,18 @@ A separate Hyprland desktop session that sits next to GNOME. Pick it from the ge
 - **Hyprland** (0.57, Lua config): 12px gaps, 14px rounded corners, blur, mauve to sapphire gradient border on the focused window, dimmed unfocused windows.
 - **Quickshell** shell, written in QML:
   - Floating top bar: workspace pills with app icons, window title, clock with date and weather, CPU and RAM, battery ring, Wi-Fi, Bluetooth, volume, notification bell with badge, avatar, and a media progress line.
-  - Dashboard (`Super+D`): system gauges with sparklines, network graph, temperatures, uptime, media player, calendar with agenda, quick settings (Wi-Fi, Bluetooth, Do Not Disturb, Performance, brightness, volume, power menu) and notification history.
+  - Separate popups under the bar, each closing when you click outside or press Esc:
+    - Fedora logo or `Super+D`: system gauges with sparklines, network graph, temperatures, uptime, media player.
+    - Clock or `Super+C`: calendar with agenda.
+    - Bell or `Super+N`: notification history.
+    - Avatar, tray icons or `Super+A`: quick settings with Wi-Fi, Bluetooth, Do Not Disturb, Caffeine and Performance toggles, GPU mode (envycontrol: Integrated / Hybrid / NVIDIA, then reboot), brightness and volume, and a power row whose reboot button lists other boot entries (for example Windows) and firmware setup.
   - Notification daemon with toasts.
   - Wallpaper layer.
 - **kitty** with Catppuccin Mocha, a git-aware prompt and fastfetch on open.
 - **rofi** spotlight-style launcher.
-- **hyprlock** lock screen.
+- **hyprlock** lock screen, **hypridle** idle rules (dim 5 min, lock 10 min, suspend 30 min; Caffeine pauses them).
+- **Screenshots**: saved to `~/Pictures/Screenshots`, copied to the clipboard, with Open (Loupe), Edit (Satty) and Show in Files buttons.
+- **Clipboard history** with cliphist (`Super+V`).
 - **Neovim** config (`nvim-rice`): catppuccin, neo-tree, lualine, gitsigns, which-key, treesitter.
 - A generated night-sky wallpaper (`hypr/wallpapers/make-wallpaper.py`).
 
@@ -24,6 +30,8 @@ A separate Hyprland desktop session that sits next to GNOME. Pick it from the ge
 hypr/
   hyprland.lua          compositor config, keybinds, rules
   hyprlock.conf         lock screen
+  hypridle.conf         idle rules
+  scripts/screenshot.sh screenshot + notification
   fastfetch.jsonc       fetch layout
   agenda.txt            calendar events: "YYYY-MM-DD HH:MM Title"
   kitty/                kitty.conf + bashrc (prompt, fastfetch)
@@ -41,7 +49,9 @@ plan.md                 original design plan
 ```bash
 sudo dnf copr enable sdegler/hyprland
 sudo dnf install hyprland xdg-desktop-portal-hyprland hyprlock hyprpolkitagent \
-    quickshell kitty fastfetch rofi neovim grim slurp wl-clipboard brightnessctl playerctl
+    quickshell kitty fastfetch rofi neovim grim slurp wl-clipboard brightnessctl playerctl \
+    hypridle cliphist satty loupe
+# optional, for the GPU mode switch: envycontrol
 git clone https://github.com/<you>/<repo>.git ~/dotfiles/rice
 ~/dotfiles/rice/install.sh
 ```
@@ -60,21 +70,25 @@ Log out, click the gear icon, choose **Hyprland**.
 |---|---|
 | `Super+Enter` | Terminal |
 | `Super+Space` | Launcher |
-| `Super+D` | Dashboard (`Esc` closes) |
+| `Super+D` / `Super+C` / `Super+N` / `Super+A` | System / calendar / notifications / quick settings |
+| `Super+V` | Clipboard history |
+| `Super+Shift+V` | Float window |
 | `Super+Q` | Close window |
-| `Super+F` / `Super+V` | Fullscreen / float |
+| `Super+F` | Fullscreen |
 | `Super+1..0`, `Super+Shift+1..0` | Go to / move window to workspace |
 | `Super+Arrows`, `Super+Shift+Arrows` | Focus / move window |
 | `Super+L` | Lock |
-| `Super+Shift+S` | Area screenshot to clipboard |
-| `Print` | Full screenshot to `~/Pictures/Screenshots` |
+| `Print` or `Super+Shift+S` | Area screenshot |
+| `Shift+Print` | Full screenshot |
 | `Super+Shift+E` | Log out |
 
 ## Notes
 
 - The GPU gauge shows the Intel iGPU's current clock as a share of its max clock, because Intel exposes no load percentage in sysfs.
 - Weather comes from wttr.in, which guesses your location from your IP.
-- There is no idle lock or screen blanking; install `hypridle` if you want that.
+- Fonts, text size (GNOME Accessibility > Large Text) and cursor size are read from your GNOME settings at every login (`hypr/scripts/gnome-sync.sh`), so change them in GNOME Settings and they follow here. The cursor theme (Bibata Modern Classic) is set in `hypr/hyprland.lua`.
+- Display scale is 1 to match GNOME; change `scale` in `hyprland.lua` if you want things bigger.
+- In envycontrol's NVIDIA mode, `hyprland.lua` sets the NVIDIA environment variables Hyprland needs.
 
 ## Test without logging out
 

@@ -2,12 +2,20 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 
 // System stats (from scripts/stats.sh), short history for sparklines, weather, and dashboard state.
 Singleton {
     id: root
 
-    property bool dashOpen: false
+    // Which bar popup is open: "", "system", "calendar", "notifs" or "quick".
+    property string panel: ""
+    property bool caffeine: false
+    property string panelMonitor: ""      // monitor the popup opens on (the focused one when toggled)
+    function toggle(name) {
+        panelMonitor = Hyprland.focusedMonitor?.name ?? ""
+        panel = panel === name ? "" : name
+    }
 
     property var s: ({ cpu: 0, memUsed: 0, memTotal: 1, gpu: 0, disk: 0, cpuTemp: 0, sysTemp: 0, down: 0, up: 0, uptime: 0, ssid: "", wifi: false })
     readonly property int memPct: Math.round(100 * s.memUsed / s.memTotal)
@@ -78,9 +86,8 @@ Singleton {
     Timer { interval: 30 * 60 * 1000; repeat: true; running: true; onTriggered: weather.running = true }
 
     IpcHandler {
-        target: "dash"
-        function toggle(): void { root.dashOpen = !root.dashOpen }
-        function open(): void { root.dashOpen = true }
-        function close(): void { root.dashOpen = false }
+        target: "panel"
+        function toggle(name: string): void { root.toggle(name) }
+        function close(): void { root.panel = "" }
     }
 }

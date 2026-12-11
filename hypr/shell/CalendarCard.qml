@@ -39,7 +39,7 @@ Card {
 
         RowLayout {
             Layout.fillWidth: true
-            Label { text: Qt.formatDate(new Date(card.year, card.month, 1), "MMMM yyyy"); font.pixelSize: 14; font.weight: Font.DemiBold; Layout.fillWidth: true }
+            Label { text: Qt.formatDate(new Date(card.year, card.month, 1), "MMMM yyyy"); font.pixelSize: Theme.fs(14); font.weight: Font.DemiBold; Layout.fillWidth: true }
             Ico { text: "\u{f0141}"; color: Theme.muted   // chevron left
                   MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: { if (--card.month < 0) { card.month = 11; card.year-- } } } }
             Ico { text: "\u{f0142}"; color: Theme.muted
@@ -53,7 +53,7 @@ Card {
                 model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
                 Label { required property string modelData; required property int index
                         text: modelData; Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
-                        font.pixelSize: 11; color: index >= 5 ? Theme.faint : Theme.muted }
+                        font.pixelSize: Theme.fs(11); color: index >= 5 ? Theme.faint : Theme.muted }
             }
             Repeater {
                 model: card.cells
@@ -63,15 +63,15 @@ Card {
                     readonly property bool isToday: card.iso(modelData) === card.iso(card.today)
                     readonly property bool weekend: modelData.getDay() === 0 || modelData.getDay() === 6
                     readonly property bool hasEvent: card.events.some(e => e.day === card.iso(modelData))
-                    Layout.fillWidth: true; Layout.preferredHeight: 26
+                    Layout.fillWidth: true; Layout.preferredHeight: Theme.fs(22)
                     Rectangle {
-                        anchors.centerIn: parent; width: 24; height: 24; radius: 12
+                        anchors.centerIn: parent; width: Theme.fs(21); height: width; radius: width / 2
                         visible: isToday
                         gradient: Gradient { GradientStop { position: 0; color: Theme.mauve } GradientStop { position: 1; color: Theme.sapphire } }
                     }
                     Label {
                         anchors.centerIn: parent
-                        text: modelData.getDate(); font.pixelSize: 12
+                        text: modelData.getDate(); font.pixelSize: Theme.fs(12)
                         font.weight: isToday ? Font.Bold : Font.Normal
                         color: isToday ? Theme.base : !inMonth ? Qt.rgba(0.424, 0.439, 0.525, 0.4) : weekend ? Theme.faint : Theme.text
                     }
@@ -94,7 +94,7 @@ Card {
                 Layout.fillWidth: true
                 spacing: 8
                 Rectangle { width: 3; Layout.fillHeight: true; radius: 2; color: [Theme.mauve, Theme.sapphire, Theme.green][index % 3] }
-                Label { text: modelData.day === card.iso(card.today) ? modelData.time : Qt.formatDate(new Date(modelData.day), "MMM d"); color: Theme.muted; Layout.preferredWidth: 46 }
+                Label { text: modelData.day === card.iso(card.today) ? modelData.time : Qt.formatDate(new Date(modelData.day), "MMM d"); color: Theme.muted; Layout.preferredWidth: Theme.fs(46) }
                 Label { text: modelData.title; Layout.fillWidth: true }
             }
         }
@@ -102,7 +102,7 @@ Card {
             visible: card.upcoming.length === 0
             Layout.fillWidth: true
             text: "No upcoming events"
-            color: Theme.faint; font.pixelSize: 12
+            color: Theme.faint; font.pixelSize: Theme.fs(12)
         }
         Item { Layout.fillHeight: true }
     }

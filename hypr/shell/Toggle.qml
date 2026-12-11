@@ -10,8 +10,8 @@ Rectangle {
     property bool usable: true
     signal clicked()
 
-    height: 52
-    radius: 26
+    height: Theme.fs(44)
+    radius: height / 2
     opacity: usable ? 1 : 0.4
     border.width: 1
     border.color: on ? "transparent" : Theme.border
@@ -24,11 +24,11 @@ Rectangle {
     Row {
         anchors.verticalCenter: parent.verticalCenter
         x: 16; spacing: 10
-        Ico { text: t.icon; font.pixelSize: 20; color: t.on ? Theme.base : Theme.text; anchors.verticalCenter: parent.verticalCenter }
+        Ico { text: t.icon; font.pixelSize: Theme.fs(20); color: t.on ? Theme.base : Theme.text; anchors.verticalCenter: parent.verticalCenter }
         Column {
             anchors.verticalCenter: parent.verticalCenter
             Label { text: t.title; font.weight: Font.DemiBold; color: t.on ? Theme.base : Theme.text; width: t.width - 64 }
-            Label { text: t.sub; visible: text !== ""; font.pixelSize: 11; color: t.on ? Theme.mantle : Theme.muted; width: t.width - 64 }
+            Label { text: t.sub; visible: text !== ""; font.pixelSize: Theme.fs(11); color: t.on ? Theme.mantle : Theme.muted; width: t.width - 64 }
         }
     }
     MouseArea { anchors.fill: parent; enabled: t.usable; cursorShape: Qt.PointingHandCursor; onClicked: t.clicked() }

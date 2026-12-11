@@ -12,6 +12,13 @@ Singleton {
     readonly property var list: server.trackedNotifications.values
     readonly property int count: list.length
 
+    // image hint, then app icon (a theme name or a file path), then a generic icon
+    function iconFor(n) {
+        if (n.image) return n.image
+        const i = n.appIcon || n.desktopEntry
+        if (i && i.startsWith("/")) return "file://" + i
+        return Quickshell.iconPath(i, "dialog-information")
+    }
     function drop(n) { popups = popups.filter(x => x !== n) }
     function clearAll() { for (const n of list.slice()) n.dismiss() }
 

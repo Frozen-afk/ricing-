@@ -1,4 +1,5 @@
 /* Spotlight-style launcher: centered, frosted, Catppuccin Mocha. */
+@import "gnome.rasi"   /* GNOME UI font and text size, written at login */
 configuration {
     modes: "drun,run,window";
     show-icons: true;
@@ -7,7 +8,6 @@ configuration {
     display-run: "Commands";
     display-window: "Windows";
     drun-display-format: "{name}";
-    font: "Inter 12";
     kb-cancel: "Escape,Super+space";
 }
 * {
@@ -24,7 +24,7 @@ inputbar {
     padding: 12px 16px; spacing: 12px; border-radius: 10px; background-color: @card;
     children: [ prompt, entry ];
 }
-prompt { text-color: @mauve; font: "Inter SemiBold 12"; }
+prompt { text-color: @mauve; }
 entry { placeholder: "Search apps, commands, windows"; placeholder-color: @faint; cursor: text; }
 listview { lines: 7; columns: 1; spacing: 4px; fixed-height: false; scrollbar: false; }
 element { padding: 10px 12px; spacing: 12px; border-radius: 10px; }
