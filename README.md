@@ -71,37 +71,94 @@ Log out, click the gear icon, choose **Hyprland**.
 
 ## Keybinds
 
+`Super` is the Windows key.
+
+### Apps and panels
+
 | Key | Action |
 |---|---|
-| `Super+Enter` | Terminal |
-| `Super+Space` | Launcher |
-| `Super+D` / `Super+C` / `Super+N` / `Super+A` | System / calendar / notifications / quick settings |
-| `Super+P` | Project picker: VS Code + terminal in that repo (Alt+1 terminal only, Alt+2 VS Code only) |
-| ``Super+` `` | Scratchpad terminal (drops down, press again to hide) |
-| `Super+V` | Clipboard history |
-| `Super+Shift+V` | Float window |
+| `Super+Enter` | Terminal (kitty) |
+| `Super+Space` | App launcher (rofi; `Esc` or `Super+Space` closes) |
+| ``Super+` `` | Scratchpad terminal: drops down over everything, same key hides it |
+| `Super+P` | Project picker: `Enter` VS Code + terminal in that repo, `Alt+1` terminal only, `Alt+2` VS Code only |
+| `Super+E` | Files (Nautilus) |
+| `Super+V` | Clipboard history (needs cliphist) |
+| `Super+D` | System monitor + media |
+| `Super+C` | Calendar + weather |
+| `Super+N` | Notifications |
+| `Super+A` | Quick settings (Wi-Fi, Bluetooth, DND, caffeine, dark style, power, GPU mode, power menu) |
+| `Super+L` | Lock screen |
+| `Super+Shift+E` | Log out |
+
+### Windows and workspaces
+
+| Key | Action |
+|---|---|
 | `Super+Q` | Close window |
 | `Super+F` | Fullscreen |
-| `Super+1..0`, `Super+Shift+1..0` | Go to / move window to workspace |
-| `Super+Arrows`, `Super+Shift+Arrows` | Focus / move window |
-| `Super+L` | Lock |
-| `Print` or `Super+Shift+S` | Area screenshot |
-| `Shift+Print` | Full screenshot |
-| `Super+Shift+E` | Log out |
+| `Super+Shift+V` | Toggle floating |
+| `Super+J` | Swap split direction (side by side / stacked) |
+| `Super+Arrows` | Focus window in that direction |
+| `Super+Shift+Arrows` | Move window in that direction |
+| `Super+1..0` | Go to workspace 1-10 |
+| `Super+Shift+1..0` | Move window to workspace 1-10 |
+| `Super+Scroll` | Previous / next workspace |
+| `Super+Left drag` | Move window |
+| `Super+Right drag` | Resize window |
+
+### Screenshots
+
+| Key | Action |
+|---|---|
+| `Print` or `Super+Shift+S` | Select an area: saved to `~/Pictures/Screenshots` and copied; the notification offers Open / Edit / Folder |
+| `Shift+Print` | Whole screen |
+
+### Hardware keys
+
+Volume up/down/mute, mic mute, brightness up/down, play/pause, next, previous. They work on the lock screen too.
+
+### Mouse on the bar
+
+| Where | Action |
+|---|---|
+| Fedora logo | System monitor |
+| Workspace pill | Go to that workspace |
+| Clock | Calendar |
+| Bell | Notifications |
+| Status icons / avatar | Quick settings |
+| Speaker icon | Click mutes, scroll changes volume |
+| Sliders in quick settings | Drag or scroll |
 
 ### Terminal (kitty)
 
 | Key | Action |
 |---|---|
-| `Ctrl+Shift+T` / `Ctrl+Shift+W` | New / close tab |
+| `Ctrl+C` | Copy if text is selected, else interrupt the command |
+| `Ctrl+V` | Paste |
+| `Ctrl+Shift+C` / `Ctrl+Shift+V` | Copy / paste |
+| `Ctrl+Shift+T` | New tab in the same folder |
+| `Ctrl+Shift+W` | Close tab |
+| `Ctrl+Tab` / `Ctrl+Shift+Tab` | Next / previous tab (also `Ctrl+PageDown` / `Ctrl+PageUp`) |
+| `Alt+1..9` | Go to tab 1-9 |
+| `Ctrl+Shift+.` / `Ctrl+Shift+,` | Move tab right / left |
+| `Ctrl+Shift+Alt+T` | Rename tab |
 | `Ctrl+Shift+Enter` | Split pane (side by side or stacked, by shape) |
 | `Ctrl+Shift+\` / `Ctrl+Shift+-` | Split side by side / stacked |
-| `Alt+Arrows`, `Alt+Shift+Arrows` | Focus / move pane |
+| `Alt+Arrows` | Focus pane |
+| `Alt+Shift+Arrows` | Move pane |
 | `Ctrl+Alt+Arrows` | Resize pane |
 | `Ctrl+Shift+Z` | Zoom pane full size and back |
 | `Ctrl+Shift+Q` | Close pane |
-| `Ctrl+R`, `Ctrl+T`, `Alt+C` | fzf: history, insert file, cd into folder |
-| `z name`, `zi` | zoxide: jump to a folder you visited |
+
+### Shell
+
+| Key / command | Action |
+|---|---|
+| `Ctrl+R` | Search command history (fzf) |
+| `Ctrl+T` | Insert a file path (fzf) |
+| `Alt+C` | cd into a folder (fzf) |
+| `z name` | Jump to the best-matching folder you have visited (zoxide) |
+| `zi` | Pick a visited folder with fzf (zoxide) |
 
 A command that runs over 10 s sends a notification when it finishes, if kitty is not focused.
 
