@@ -14,6 +14,10 @@ for d in hypr nvim-rice; do
     echo "linked $target -> $repo/$d"
 done
 
+# GNOME's default apps for opening files, used only in the Hyprland session
+mkdir -p "$HOME/.local/share/applications"
+ln -sfn "$repo/hypr/xdg-data/applications/hyprland-mimeapps.list" "$HOME/.local/share/applications/hyprland-mimeapps.list"
+
 fonts="$HOME/.local/share/fonts/rice"
 if ! fc-list | grep -q "JetBrainsMono Nerd Font"; then
     mkdir -p "$fonts"

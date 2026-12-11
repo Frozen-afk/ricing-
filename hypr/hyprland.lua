@@ -29,6 +29,9 @@ hl.env("NVIM_APPNAME", "nvim-rice")               -- rice neovim lives in ~/.con
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("GDK_BACKEND", "wayland,x11,*")
 
+-- Files open with the same apps as GNOME: see xdg-data/ (linked into ~/.local/share/applications
+-- by hyprland.start below and by install.sh).
+
 -- In envycontrol "nvidia" mode the NVIDIA card drives the display and needs these.
 local ok, f = pcall(io.popen, "envycontrol --query 2>/dev/null")
 if ok and f then
@@ -48,6 +51,12 @@ local shell    = "qs -p " .. H .. "/shell"
 -- Autostart
 ------------------------------------------------------------------
 hl.on("hyprland.start", function()
+    -- systemd user session: portal (dark mode for apps, file pickers, screen share) needs it
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE XCURSOR_THEME XCURSOR_SIZE"
+        .. " && systemctl --user link " .. H .. "/systemd/hyprland-session.target"
+        .. " && systemctl --user start hyprland-session.target")
+    -- GNOME's default apps (Papers, Loupe, Showtime...) for this session; GNOME ignores hyprland-* lists
+    hl.exec_cmd("ln -sfn " .. H .. "/xdg-data/applications/hyprland-mimeapps.list ~/.local/share/applications/hyprland-mimeapps.list")
     -- GNOME font, text size and cursor into kitty/rofi/hyprlock, then the shell
     hl.exec_cmd(H .. "/scripts/gnome-sync.sh; " .. shell)
     -- optional extras, started only when installed
@@ -56,6 +65,11 @@ hl.on("hyprland.start", function()
     if not os.getenv("RICE_TEST") then           -- skipped when test-running nested inside GNOME
         hl.exec_cmd("/usr/libexec/hyprpolkitagent")
     end
+end)
+
+-- Stop the session target on logout so nothing from Hyprland lingers into a GNOME login.
+hl.on("hyprland.shutdown", function()
+    os.execute("systemctl --user stop hyprland-session.target")
 end)
 
 ------------------------------------------------------------------

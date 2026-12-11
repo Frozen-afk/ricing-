@@ -106,7 +106,14 @@ Card {
             }
             Toggle {
                 Layout.fillWidth: true
-                Layout.columnSpan: 2
+                icon: Theme.icon.darkMode
+                title: "Dark Style"
+                sub: Theme.dark ? "On" : "Off"
+                on: Theme.dark
+                onClicked: Theme.setDark(!Theme.dark)
+            }
+            Toggle {
+                Layout.fillWidth: true
                 usable: PowerProfiles.hasPerformanceProfile
                 icon: Theme.icon.perf
                 title: "Performance"
@@ -142,7 +149,7 @@ Card {
                         readonly property bool current: (card.gpuPending || card.gpuMode) === modelData.m
                         Layout.fillWidth: true
                         height: 34; radius: 17
-                        color: current ? "transparent" : Qt.rgba(1, 1, 1, 0.04)
+                        color: current ? "transparent" : Theme.subtle
                         border.width: current ? 0 : 1; border.color: Theme.border
                         gradient: current ? accentG : null
                         Gradient { id: accentG; orientation: Gradient.Horizontal; GradientStop { position: 0; color: Theme.mauve } GradientStop { position: 1; color: Theme.sapphire } }
@@ -186,7 +193,7 @@ Card {
                     readonly property bool menu: modelData.cmd === ""
                     Layout.fillWidth: true
                     height: 40; radius: 20
-                    color: ma.containsMouse || (menu && card.rebootMenu) ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(1, 1, 1, 0.04)
+                    color: ma.containsMouse || (menu && card.rebootMenu) ? Theme.hover : Theme.subtle
                     border.width: 1; border.color: menu && card.rebootMenu ? Theme.yellow : Theme.border
                     Ico { anchors.centerIn: parent; text: modelData.i; color: modelData.c; font.pixelSize: Theme.fs(18) }
                     MouseArea {
@@ -213,7 +220,7 @@ Card {
                 property string cmd
                 Layout.fillWidth: true
                 height: 36; radius: Theme.radiusCard
-                color: rma.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+                color: rma.containsMouse ? Theme.hover : "transparent"
                 Row {
                     anchors.verticalCenter: parent.verticalCenter; x: 12; spacing: 10
                     Ico { text: parent.parent.icon; color: Theme.yellow }

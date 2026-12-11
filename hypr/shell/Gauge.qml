@@ -17,7 +17,7 @@ Column {
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
-                strokeColor: Qt.rgba(1, 1, 1, 0.08); strokeWidth: 7; fillColor: "transparent"; capStyle: ShapePath.RoundCap
+                strokeColor: Theme.hover; strokeWidth: 7; fillColor: "transparent"; capStyle: ShapePath.RoundCap
                 PathAngleArc { centerX: 42; centerY: 42; radiusX: 36; radiusY: 36; startAngle: 135; sweepAngle: 270 }
             }
             ShapePath {

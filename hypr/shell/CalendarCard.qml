@@ -73,7 +73,7 @@ Card {
                         anchors.centerIn: parent
                         text: modelData.getDate(); font.pixelSize: Theme.fs(12)
                         font.weight: isToday ? Font.Bold : Font.Normal
-                        color: isToday ? Theme.base : !inMonth ? Qt.rgba(0.424, 0.439, 0.525, 0.4) : weekend ? Theme.faint : Theme.text
+                        color: isToday ? Theme.base : !inMonth ? Theme.alpha(Theme.faint, 0.4) : weekend ? Theme.faint : Theme.text
                     }
                     Rectangle {
                         visible: hasEvent && !isToday

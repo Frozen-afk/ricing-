@@ -17,8 +17,8 @@ Rectangle {
     border.color: on ? "transparent" : Theme.border
     gradient: Gradient {
         orientation: Gradient.Horizontal
-        GradientStop { position: 0; color: t.on ? Qt.rgba(0.796, 0.651, 0.969, 0.85) : Theme.card }
-        GradientStop { position: 1; color: t.on ? Qt.rgba(0.455, 0.780, 0.925, 0.85) : Theme.card }
+        GradientStop { position: 0; color: t.on ? Theme.alpha(Theme.mauve, 0.85) : Theme.card }
+        GradientStop { position: 1; color: t.on ? Theme.alpha(Theme.sapphire, 0.85) : Theme.card }
     }
 
     Row {

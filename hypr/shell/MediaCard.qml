@@ -118,7 +118,7 @@ Card {
             Layout.fillWidth: true
             spacing: 4
             Rectangle {
-                width: parent.width; height: 4; radius: 2; color: Qt.rgba(1, 1, 1, 0.08)
+                width: parent.width; height: 4; radius: 2; color: Theme.hover
                 Rectangle {
                     height: parent.height; radius: 2
                     width: parent.width * (card.has && card.player.length > 0 ? Math.min(1, card.player.position / card.player.length) : 0)

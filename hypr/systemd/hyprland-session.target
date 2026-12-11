@@ -1,0 +1,8 @@
+# Started by hyprland.lua at login, stopped at logout. Brings up graphical-session.target,
+# which the desktop portal (dark mode, file pickers, screen sharing) waits for.
+# GNOME starts its own session targets, so this is only ever active inside Hyprland.
+[Unit]
+Description=Hyprland session (rice)
+BindsTo=graphical-session.target
+Wants=graphical-session-pre.target
+After=graphical-session-pre.target

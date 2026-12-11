@@ -54,7 +54,7 @@ PanelWindow {
 
                 Rectangle {
                     width: 30; height: 30; radius: 15
-                    color: logoMa.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+                    color: logoMa.containsMouse ? Theme.hover : "transparent"
                     Ico { anchors.centerIn: parent; text: Theme.icon.fedora; font.pixelSize: Theme.fs(18); color: Theme.sapphire }
                     MouseArea { id: logoMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Sys.toggle("system") }
                 }
@@ -67,42 +67,45 @@ PanelWindow {
                         readonly property int wsId: index + 1
                         readonly property var w: Hyprland.workspaces.values.find(x => x.id === wsId) ?? null
                         readonly property bool active: Hyprland.focusedWorkspace?.id === wsId
-                        readonly property var apps: w ? w.toplevels.values.slice(0, 3) : []
+                        // one icon per app on this workspace (two kitty windows = one kitty icon), max 4
+                        readonly property var apps: {
+                            const ids = []
+                            for (const t of (w ? w.toplevels.values : [])) {
+                                const id = t.wayland?.appId ?? ""
+                                if (id && !ids.includes(id)) ids.push(id)
+                            }
+                            return ids.slice(0, 4)
+                        }
+                        readonly property bool hasApps: apps.length > 0
 
                         anchors.verticalCenter: parent.verticalCenter
                         height: Theme.fs(24); radius: height / 2
-                        width: active ? Math.max(Theme.fs(40), appRow.width + 20) : height
+                        width: hasApps ? appRow.width + Theme.fs(14) : active ? Theme.fs(40) : height
                         Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-                        color: active ? "transparent" : (wsMa.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent")
+                        color: active ? "transparent" : wsMa.containsMouse ? Theme.hover : hasApps ? Theme.subtle : "transparent"
                         gradient: active ? accent : null
                         Gradient { id: accent; orientation: Gradient.Horizontal; GradientStop { position: 0; color: Theme.mauve } GradientStop { position: 1; color: Theme.sapphire } }
 
                         Row {
                             id: appRow
-                            visible: ws.active && ws.apps.length > 0
-                            anchors.centerIn: parent; spacing: 4
+                            visible: ws.hasApps
+                            anchors.centerIn: parent; spacing: Theme.fs(5)
                             Repeater {
                                 model: ws.apps
                                 IconImage {
-                                    required property var modelData
-                                    visible: appId !== ""
-                                    readonly property string appId: modelData.wayland?.appId ?? ""
-                                    implicitSize: 16
-                                    source: Quickshell.iconPath(DesktopEntries.heuristicLookup(appId)?.icon ?? appId, "application-x-executable")
+                                    required property string modelData
+                                    implicitSize: Theme.fs(16)
+                                    opacity: ws.active ? 1 : 0.7
+                                    source: Quickshell.iconPath(DesktopEntries.heuristicLookup(modelData)?.icon ?? modelData, "application-x-executable")
                                 }
                             }
                         }
-                        Label {
-                            visible: !appRow.visible
+                        Label {   // empty workspace: just its number
+                            visible: !ws.hasApps
                             anchors.centerIn: parent
                             text: ws.wsId
                             font.pixelSize: Theme.fs(12); font.weight: ws.active ? Font.Bold : Font.Normal
-                            color: ws.active ? Theme.base : ws.w ? Theme.text : Theme.faint
-                        }
-                        Rectangle {   // occupied dot
-                            visible: !ws.active && ws.w !== null && ws.w.toplevels.values.length > 0
-                            width: 4; height: 4; radius: 2; color: Theme.mauve
-                            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: -1 }
+                            color: ws.active ? Theme.base : Theme.faint
                         }
                         MouseArea {
                             id: wsMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -140,7 +143,7 @@ PanelWindow {
         Row {
             id: clockRow
             anchors.centerIn: parent; spacing: 10
-            Label { text: Qt.formatDateTime(clock.date, "HH:mm"); font.pixelSize: Theme.fs(15); font.weight: Font.DemiBold }
+            Label { text: Qt.formatDateTime(clock.date, "h:mm AP"); font.pixelSize: Theme.fs(15); font.weight: Font.DemiBold }
             Label { text: "·"; color: Theme.faint }
             Label { text: Qt.formatDateTime(clock.date, "ddd, MMM d"); color: Theme.muted }
             Label { text: "·"; color: Theme.faint; visible: Sys.weatherText !== "" }
@@ -186,7 +189,7 @@ PanelWindow {
                         onPChanged: requestPaint()
                         onPaint: {
                             const c = getContext("2d"); c.reset(); c.lineWidth = 3; c.lineCap = "round"
-                            c.strokeStyle = Qt.rgba(1, 1, 1, 0.12); c.beginPath(); c.arc(10, 10, 8, 0, 2 * Math.PI); c.stroke()
+                            c.strokeStyle = Theme.hover; c.beginPath(); c.arc(10, 10, 8, 0, 2 * Math.PI); c.stroke()
                             c.strokeStyle = p < 0.15 ? Theme.red : p < 0.3 ? Theme.yellow : Theme.green
                             c.beginPath(); c.arc(10, 10, 8, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * p); c.stroke()
                         }

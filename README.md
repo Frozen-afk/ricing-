@@ -8,7 +8,7 @@ A separate Hyprland desktop session that sits next to GNOME. Pick it from the ge
 
 - **Hyprland** (0.57, Lua config): 12px gaps, 14px rounded corners, blur, mauve to sapphire gradient border on the focused window, dimmed unfocused windows.
 - **Quickshell** shell, written in QML:
-  - Floating top bar: workspace pills with app icons, window title, clock with date and weather, CPU and RAM, battery ring, Wi-Fi, Bluetooth, volume, notification bell with badge, avatar, and a media progress line.
+  - Floating top bar: workspace pills showing the icons of the apps open on each, window title, clock with date and weather, CPU and RAM, battery ring, Wi-Fi, Bluetooth, volume, notification bell with badge, avatar, and a media progress line.
   - Separate popups under the bar, each closing when you click outside or press Esc:
     - Fedora logo or `Super+D`: system gauges with sparklines, network graph, temperatures, uptime, media player.
     - Clock or `Super+C`: calendar with agenda.
@@ -16,7 +16,11 @@ A separate Hyprland desktop session that sits next to GNOME. Pick it from the ge
     - Avatar, tray icons or `Super+A`: quick settings with Wi-Fi, Bluetooth, Do Not Disturb, Caffeine and Performance toggles, GPU mode (envycontrol: Integrated / Hybrid / NVIDIA, then reboot), brightness and volume, and a power row whose reboot button lists other boot entries (for example Windows) and firmware setup.
   - Notification daemon with toasts.
   - Wallpaper layer.
-- **kitty** with Catppuccin Mocha, a git-aware prompt and fastfetch on open.
+- **kitty** with a git-aware prompt and fastfetch on open:
+  - Rounded pill tabs on top (`Ctrl+Shift+T` new, `Ctrl+Shift+W` close, `Ctrl+Tab` / `Ctrl+PageDown` switch, `Alt+1..9` jump, `Ctrl+Shift+Alt+T` rename).
+  - `Ctrl+C` copies when text is selected and otherwise interrupts as usual; `Ctrl+V` pastes.
+  - Catppuccin Mocha in dark mode, Latte in light mode, switching automatically.
+- **Dark Style** toggle in quick settings. It writes GNOME's own `color-scheme` setting, so GNOME, GTK/libadwaita apps, the shell and kitty all follow it.
 - **rofi** spotlight-style launcher.
 - **hyprlock** lock screen, **hypridle** idle rules (dim 5 min, lock 10 min, suspend 30 min; Caffeine pauses them).
 - **Screenshots**: saved to `~/Pictures/Screenshots`, copied to the clipboard, with Open (Loupe), Edit (Satty) and Show in Files buttons.
@@ -86,8 +90,10 @@ Log out, click the gear icon, choose **Hyprland**.
 
 - The GPU gauge shows the Intel iGPU's current clock as a share of its max clock, because Intel exposes no load percentage in sysfs.
 - Weather comes from wttr.in, which guesses your location from your IP.
+- Files open in the same apps as in GNOME (Papers, Loupe, Showtime, Decibels, Text Editor...): `~/.local/share/applications/hyprland-mimeapps.list` links to GNOME's default-apps list (only read when the desktop is Hyprland), and your own choices in `~/.config/mimeapps.list` still win.
 - Fonts, text size (GNOME Accessibility > Large Text) and cursor size are read from your GNOME settings at every login (`hypr/scripts/gnome-sync.sh`), so change them in GNOME Settings and they follow here. The cursor theme (Bibata Modern Classic) is set in `hypr/hyprland.lua`.
 - Display scale is 1 to match GNOME; change `scale` in `hyprland.lua` if you want things bigger.
+- `hypr/systemd/hyprland-session.target` starts systemd's graphical session for Hyprland so the desktop portal runs (app dark mode, file pickers, screen sharing). It is stopped at logout.
 - In envycontrol's NVIDIA mode, `hyprland.lua` sets the NVIDIA environment variables Hyprland needs.
 
 ## Test without logging out
