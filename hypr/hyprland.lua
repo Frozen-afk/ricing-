@@ -169,6 +169,10 @@ hl.layer_rule({ name = "rofi-blur", match = { namespace = "^rofi$" }, blur = tru
 hl.workspace_rule({ workspace = "special:term", on_created_empty = "env RICE_NOFETCH=1 kitty --class rice-scratch" })
 hl.window_rule({ name = "scratch-float", match = { class = "^rice-scratch$" }, float = true, size = "(monitor_w*0.7) (monitor_h*0.62)", center = true })
 hl.window_rule({ name = "suppress-maximize", match = { class = ".*" }, suppress_event = "maximize" })
+-- files opened from Nautilus, a browser or a terminal (PDFs, images, video, audio, archives) pop up
+-- in their own centred floating window like on GNOME, instead of squeezing into the tiles
+hl.window_rule({ name = "viewers-float", match = { class = "^(org.gnome.(Papers|Loupe|Showtime|Decibels|FileRoller|Evince)|evince|eog|mpv)$" },
+                 float = true, size = "(monitor_w*0.62) (monitor_h*0.78)", center = true })
 hl.window_rule({ name = "float-dialogs", match = { class = "^(pavucontrol|nm-connection-editor|blueman-manager|org.gnome.Calculator)$" }, float = true })
 
 ------------------------------------------------------------------

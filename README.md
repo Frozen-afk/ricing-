@@ -194,6 +194,7 @@ A command that runs over 10 s sends a notification when it finishes, if kitty is
 
 - The GPU gauge shows the Intel iGPU's current clock as a share of its max clock, because Intel exposes no load percentage in sysfs.
 - Weather comes from wttr.in, which guesses your location from your IP.
+- PDFs, images, video, audio and archives open in their own centred floating window (Papers, Loupe, Showtime, Decibels, File Roller) instead of being tiled; `Super+Shift+V` tiles one if you want it side by side.
 - Files open in the same apps as in GNOME (Papers, Loupe, Showtime, Decibels, Text Editor...): `~/.local/share/applications/hyprland-mimeapps.list` links to GNOME's default-apps list (only read when the desktop is Hyprland), and your own choices in `~/.config/mimeapps.list` still win.
 - Fonts, text size (GNOME Accessibility > Large Text) and cursor size are read from your GNOME settings at every login (`hypr/scripts/gnome-sync.sh`), so change them in GNOME Settings and they follow here. The cursor theme (Bibata Modern Classic) is set in `hypr/hyprland.lua`.
 - Display scale is 1 to match GNOME; change `scale` in `hyprland.lua` if you want things bigger.
