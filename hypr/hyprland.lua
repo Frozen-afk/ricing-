@@ -169,9 +169,13 @@ hl.layer_rule({ name = "rofi-blur", match = { namespace = "^rofi$" }, blur = tru
 hl.workspace_rule({ workspace = "special:term", on_created_empty = "env RICE_NOFETCH=1 kitty --class rice-scratch" })
 hl.window_rule({ name = "scratch-float", match = { class = "^rice-scratch$" }, float = true, size = "(monitor_w*0.7) (monitor_h*0.62)", center = true })
 hl.window_rule({ name = "suppress-maximize", match = { class = ".*" }, suppress_event = "maximize" })
--- files opened from Nautilus, a browser or a terminal (PDFs, images, video, audio, archives) pop up
--- in their own centred floating window like on GNOME, instead of squeezing into the tiles
-hl.window_rule({ name = "viewers-float", match = { class = "^(org.gnome.(Papers|Loupe|Showtime|Decibels|FileRoller|Evince)|evince|eog|mpv)$" },
+-- PDFs open full size on the next empty workspace, so a document gets the whole screen to itself
+hl.window_rule({ name = "pdf-own-workspace", match = { class = "^(org.gnome.Papers|org.gnome.Evince|evince)$" }, workspace = "empty" })
+-- audio plays in the background: the player opens hidden on a special workspace (Super+M shows it);
+-- play/pause/skip from the media card (Super+D) or the media keys
+hl.window_rule({ name = "audio-background", match = { class = "^org.gnome.Decibels$" }, workspace = "special:music silent" })
+-- images, video and archives pop up in a centred floating window like on GNOME
+hl.window_rule({ name = "viewers-float", match = { class = "^(org.gnome.(Loupe|Showtime|FileRoller)|eog|mpv)$" },
                  float = true, size = "(monitor_w*0.62) (monitor_h*0.78)", center = true })
 hl.window_rule({ name = "float-dialogs", match = { class = "^(pavucontrol|nm-connection-editor|blueman-manager|org.gnome.Calculator)$" }, float = true })
 
@@ -197,6 +201,7 @@ hl.bind(mod .. " + J",      hl.dsp.layout("togglesplit"))
 hl.bind(mod .. " + L",      hl.dsp.exec_cmd("pidof hyprlock || hyprlock -c " .. H .. "/hyprlock.conf"))
 hl.bind(mod .. " + SHIFT + E", hl.dsp.exec_cmd(ipc .. "toggle session"))  -- lock / suspend / log out / restart / shut down
 hl.bind(mod .. " + GRAVE",  hl.dsp.workspace.toggle_special("term"))  -- scratchpad terminal (Super+`)
+hl.bind(mod .. " + M",      hl.dsp.workspace.toggle_special("music"))  -- show / hide the background audio player
 hl.bind(mod .. " + P",      hl.dsp.exec_cmd(H .. "/scripts/projects.sh"))
 hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd(shot .. " area"))
 hl.bind("Print",              hl.dsp.exec_cmd(shot .. " area"))

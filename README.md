@@ -82,6 +82,7 @@ Log out, click the gear icon, choose **Hyprland**.
 | ``Super+` `` | Scratchpad terminal: drops down over everything, same key hides it |
 | `Super+P` | Project picker: `Enter` VS Code + terminal in that repo, `Alt+1` terminal only, `Alt+2` VS Code only |
 | `Super+E` | Files (Nautilus) |
+| `Super+M` | Show / hide the background audio player |
 | `Super+V` | Clipboard history (needs cliphist), see below |
 | `Super+D` | System monitor + media |
 | `Super+C` | Calendar + weather |
@@ -194,7 +195,7 @@ A command that runs over 10 s sends a notification when it finishes, if kitty is
 
 - The GPU gauge shows the Intel iGPU's current clock as a share of its max clock, because Intel exposes no load percentage in sysfs.
 - Weather comes from wttr.in, which guesses your location from your IP.
-- PDFs, images, video, audio and archives open in their own centred floating window (Papers, Loupe, Showtime, Decibels, File Roller) instead of being tiled; `Super+Shift+V` tiles one if you want it side by side.
+- PDFs open full size on the next empty workspace (Papers). Audio plays in the background: Decibels opens hidden (`Super+M` shows it) and is controlled from the media card or media keys. Images, video and archives open in a centred floating window (Loupe, Showtime, File Roller); `Super+Shift+V` tiles one if you want it side by side.
 - Files open in the same apps as in GNOME (Papers, Loupe, Showtime, Decibels, Text Editor...): `~/.local/share/applications/hyprland-mimeapps.list` links to GNOME's default-apps list (only read when the desktop is Hyprland), and your own choices in `~/.config/mimeapps.list` still win.
 - Fonts, text size (GNOME Accessibility > Large Text) and cursor size are read from your GNOME settings at every login (`hypr/scripts/gnome-sync.sh`), so change them in GNOME Settings and they follow here. The cursor theme (Bibata Modern Classic) is set in `hypr/hyprland.lua`.
 - Display scale is 1 to match GNOME; change `scale` in `hyprland.lua` if you want things bigger.
