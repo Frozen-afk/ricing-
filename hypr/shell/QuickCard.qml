@@ -62,14 +62,121 @@ Card {
         }
     }
 
+    // full name from the account (GECOS), falls back to the login name
+    property string userName: Quickshell.env("USER")
+    Process {
+        command: ["sh", "-c", "getent passwd \"$USER\" | cut -d: -f5 | cut -d, -f1"]
+        running: true
+        stdout: StdioCollector { onStreamFinished: if (text.trim()) card.userName = text.trim() }
+    }
+
+    component RoundBtn: Rectangle {
+        property string glyph
+        property color tint: Theme.text
+        property bool active: false
+        signal clicked()
+        implicitWidth: Theme.fs(38); implicitHeight: implicitWidth
+        radius: width / 2
+        color: active ? Theme.alpha(tint, 0.18) : rbMa.containsMouse ? Theme.hover : Theme.subtle
+        border.width: 1; border.color: active ? tint : Theme.border
+        Ico { anchors.centerIn: parent; text: parent.glyph; color: parent.tint; font.pixelSize: Theme.fs(17) }
+        MouseArea { id: rbMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
+    }
+
     ColumnLayout {
         id: col
         anchors { fill: parent; margins: Theme.pad }
         spacing: 12
 
+        // ---------------- header
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.fs(10)
+            Rectangle {
+                implicitWidth: Theme.fs(42); implicitHeight: implicitWidth; radius: width / 2
+                gradient: Gradient { GradientStop { position: 0; color: Theme.mauve } GradientStop { position: 1; color: Theme.sapphire } }
+                Rectangle {
+                    anchors.fill: parent; anchors.margins: 2; radius: width / 2; color: Theme.surface; clip: true
+                    Image { anchors.fill: parent; source: "file:///var/lib/AccountsService/icons/" + Quickshell.env("USER")
+                            fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(96, 96); layer.enabled: true }
+                }
+            }
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 0
+                Label { text: card.userName; font.pixelSize: Theme.fs(15); font.weight: Font.DemiBold; Layout.fillWidth: true }
+                Label { text: "Up " + Sys.uptimeText(); color: Theme.muted; font.pixelSize: Theme.fs(12) }
+            }
+            RoundBtn { glyph: Theme.icon.lock; onClicked: { Sys.panel = ""; card.run("pidof hyprlock || hyprlock -c ~/.config/hypr/hyprlock.conf") } }
+            RoundBtn { glyph: Theme.icon.power; tint: Theme.red; active: card.rebootMenu; onClicked: card.rebootMenu = !card.rebootMenu }
+        }
+
+        // ---------------- power dropdown
+        Rectangle {
+            id: powerMenu
+            visible: card.rebootMenu
+            Layout.fillWidth: true
+            implicitHeight: pmCol.implicitHeight + 12
+            radius: Theme.radiusCard
+            color: Theme.alpha(Theme.base, 0.6)
+            border.width: 1; border.color: Theme.border
+
+            component MenuRow: Rectangle {
+                property string glyph
+                property string text
+                property string sub: ""
+                property color tint: Theme.text
+                property string cmd
+                Layout.fillWidth: true
+                implicitHeight: Theme.fs(sub ? 48 : 40)
+                radius: Theme.radiusCard - 2
+                color: mrMa.containsMouse ? Theme.alpha(tint, 0.14) : "transparent"
+                RowLayout {
+                    anchors { fill: parent; leftMargin: 8; rightMargin: 12 }
+                    spacing: Theme.fs(10)
+                    Rectangle {
+                        implicitWidth: Theme.fs(30); implicitHeight: implicitWidth; radius: Theme.radiusCard - 2
+                        color: Theme.alpha(parent.parent.tint, 0.16)
+                        Ico { anchors.centerIn: parent; text: parent.parent.parent.glyph; color: parent.parent.parent.tint; font.pixelSize: Theme.fs(16) }
+                    }
+                    ColumnLayout {
+                        Layout.fillWidth: true; spacing: 0
+                        Label { text: parent.parent.parent.text; font.weight: Font.Medium; Layout.fillWidth: true }
+                        Label { visible: text !== ""; text: parent.parent.parent.sub; color: Theme.faint; font.pixelSize: Theme.fs(11) }
+                    }
+                    Ico { text: "\u{f0142}"; color: Theme.faint; font.pixelSize: Theme.fs(14); opacity: mrMa.containsMouse ? 1 : 0 }
+                }
+                MouseArea { id: mrMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                            onClicked: { Sys.panel = ""; card.rebootMenu = false; card.run(parent.cmd) } }
+            }
+
+            ColumnLayout {
+                id: pmCol
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 6 }
+                spacing: 2
+                MenuRow { glyph: Theme.icon.sleep;  text: "Suspend";  tint: Theme.sapphire; cmd: "systemctl suspend" }
+                MenuRow { glyph: Theme.icon.reboot; text: "Restart";  tint: Theme.yellow;   cmd: "systemctl reboot" }
+                Repeater {
+                    model: card.bootTargets
+                    MenuRow {
+                        required property var modelData
+                        glyph: /windows/i.test(modelData.name) ? Theme.icon.windows : Theme.icon.reboot
+                        text: "Restart to " + modelData.name
+                        sub: "Boots it once, then back to Fedora"
+                        tint: Theme.sapphire
+                        cmd: "pkexec efibootmgr -q -n " + modelData.id + " && systemctl reboot"
+                    }
+                }
+                MenuRow { glyph: Theme.icon.firmware; text: "Restart to firmware setup"; sub: "UEFI / BIOS settings"; tint: Theme.peach; cmd: "systemctl reboot --firmware-setup" }
+                Rectangle { Layout.fillWidth: true; Layout.margins: 4; height: 1; color: Theme.border }
+                MenuRow { glyph: Theme.icon.logout; text: "Log out";   tint: Theme.text; cmd: "hyprctl dispatch 'hl.dsp.exit()'" }
+                MenuRow { glyph: Theme.icon.power;  text: "Shut down"; tint: Theme.red;  cmd: "systemctl poweroff" }
+            }
+        }
+
         GridLayout {
             Layout.fillWidth: true
-            columns: 2; rowSpacing: 8; columnSpacing: 8
+            columns: 3; rowSpacing: 8; columnSpacing: 8
 
             Toggle {
                 Layout.fillWidth: true
@@ -163,6 +270,15 @@ Card {
             }
         }
 
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: sliders.implicitHeight
+            radius: Theme.radiusCard
+            color: "transparent"
+            ColumnLayout {
+                id: sliders
+                anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
+                spacing: 8
         Slide {
             Layout.fillWidth: true
             icon: Theme.icon.bright
@@ -175,72 +291,8 @@ Card {
             value: card.sink?.audio?.volume ?? 0
             onMoved: v => { if (card.sink?.audio) card.sink.audio.volume = v }
         }
-
-        // ---------------- power row
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 8
-            Repeater {
-                model: [
-                    { i: Theme.icon.lock,   c: Theme.text,     cmd: "pidof hyprlock || hyprlock -c ~/.config/hypr/hyprlock.conf" },
-                    { i: Theme.icon.logout, c: Theme.text,     cmd: "hyprctl dispatch 'hl.dsp.exit()'" },
-                    { i: Theme.icon.sleep,  c: Theme.sapphire, cmd: "systemctl suspend" },
-                    { i: Theme.icon.reboot, c: Theme.yellow,   cmd: "" },     // opens the reboot menu
-                    { i: Theme.icon.power,  c: Theme.red,      cmd: "systemctl poweroff" }
-                ]
-                Rectangle {
-                    required property var modelData
-                    readonly property bool menu: modelData.cmd === ""
-                    Layout.fillWidth: true
-                    height: 40; radius: 20
-                    color: ma.containsMouse || (menu && card.rebootMenu) ? Theme.hover : Theme.subtle
-                    border.width: 1; border.color: menu && card.rebootMenu ? Theme.yellow : Theme.border
-                    Ico { anchors.centerIn: parent; text: modelData.i; color: modelData.c; font.pixelSize: Theme.fs(18) }
-                    MouseArea {
-                        id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            if (menu) { card.rebootMenu = !card.rebootMenu; return }
-                            Sys.panel = ""
-                            card.run(modelData.cmd)
-                        }
-                    }
-                }
             }
         }
 
-        // ---------------- reboot menu
-        ColumnLayout {
-            visible: card.rebootMenu
-            Layout.fillWidth: true
-            spacing: 4
-
-            component RebootItem: Rectangle {
-                property string icon
-                property string text
-                property string cmd
-                Layout.fillWidth: true
-                height: 36; radius: Theme.radiusCard
-                color: rma.containsMouse ? Theme.hover : "transparent"
-                Row {
-                    anchors.verticalCenter: parent.verticalCenter; x: 12; spacing: 10
-                    Ico { text: parent.parent.icon; color: Theme.yellow }
-                    Label { text: parent.parent.text }
-                }
-                MouseArea { id: rma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                            onClicked: { Sys.panel = ""; card.run(parent.cmd) } }
-            }
-
-            RebootItem { icon: Theme.icon.reboot; text: "Reboot"; cmd: "systemctl reboot" }
-            Repeater {
-                model: card.bootTargets
-                RebootItem {
-                    required property var modelData
-                    icon: /windows/i.test(modelData.name) ? Theme.icon.windows : Theme.icon.reboot
-                    text: "Reboot to " + modelData.name
-                    cmd: "pkexec efibootmgr -q -n " + modelData.id + " && systemctl reboot"
-                }
-            }
-            RebootItem { icon: Theme.icon.firmware; text: "Reboot to firmware setup"; cmd: "systemctl reboot --firmware-setup" }
-        }
     }
 }

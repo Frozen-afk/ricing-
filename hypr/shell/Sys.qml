@@ -32,6 +32,20 @@ Singleton {
 
     function push(arr, v) { const a = arr.slice(-(histLen - 1)); a.push(v); return a }
 
+    // Icon for a window's app id. Tries the desktop entry, then the id itself, then its last part
+    // ("com.microsoft.VSCode" -> "vscode"), so apps whose id and icon name differ still get an icon.
+    function appIcon(id) {
+        if (!id) return Quickshell.iconPath("application-x-executable")
+        const last = id.split(".").pop()
+        const entry = DesktopEntries.heuristicLookup(id) ?? DesktopEntries.heuristicLookup(last)
+        for (const name of [entry?.icon, id, id.toLowerCase(), last, last.toLowerCase()]) {
+            if (!name) continue
+            const path = Quickshell.iconPath(name, true)
+            if (path) return path
+        }
+        return Quickshell.iconPath("application-x-executable")
+    }
+
     function gib(n) { return (n / 1073741824).toFixed(1) }
     function rate(n) {
         if (n >= 1048576) return (n / 1048576).toFixed(1) + " MB/s"
@@ -62,28 +76,44 @@ Singleton {
     }
 
     // Weather from wttr.in (location guessed from your IP), every 30 minutes.
+    // weather = { temp, feels, humidity, wind, desc, area, days: [{ date, max, min, desc, icon }] }
+    property var weather: null
+    function weatherIconFor(desc, night) {
+        const c = (desc || "").toLowerCase()
+        return c.includes("thunder") ? Theme.icon.storm
+            : c.includes("snow") || c.includes("sleet") || c.includes("ice") ? Theme.icon.snow
+            : c.includes("rain") || c.includes("drizzle") || c.includes("shower") ? Theme.icon.rain
+            : c.includes("fog") || c.includes("mist") || c.includes("haze") || c.includes("smok") ? Theme.icon.fog
+            : c.includes("overcast") || (c.includes("cloud") && !c.includes("partly")) ? Theme.icon.cloudy
+            : c.includes("partly") ? Theme.icon.partly
+            : night ? Theme.icon.night : Theme.icon.sunny
+    }
     Process {
-        id: weather
+        id: weatherProc
         running: true
-        command: ["curl", "-sf", "--max-time", "10", "https://wttr.in/?format=%C|%t"]
+        command: ["curl", "-sf", "--max-time", "15", "https://wttr.in/?format=j1"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const parts = text.trim().split("|")
-                if (parts.length !== 2) return
-                root.weatherText = parts[1].replace("+", "")
-                const c = parts[0].toLowerCase()
-                const night = new Date().getHours() >= 19 || new Date().getHours() < 6
-                root.weatherIcon = c.includes("thunder") ? Theme.icon.storm
-                    : c.includes("snow") || c.includes("sleet") ? Theme.icon.snow
-                    : c.includes("rain") || c.includes("drizzle") || c.includes("shower") ? Theme.icon.rain
-                    : c.includes("fog") || c.includes("mist") || c.includes("haze") ? Theme.icon.fog
-                    : c.includes("overcast") || c.includes("cloudy") && !c.includes("partly") ? Theme.icon.cloudy
-                    : c.includes("partly") ? Theme.icon.partly
-                    : night ? Theme.icon.night : Theme.icon.sunny
+                let d
+                try { d = JSON.parse(text) } catch (e) { return }
+                const c = d.current_condition?.[0]
+                if (!c) return
+                const h = new Date().getHours()
+                const desc = c.weatherDesc?.[0]?.value ?? ""
+                root.weather = {
+                    temp: c.temp_C, feels: c.FeelsLikeC, humidity: c.humidity, wind: c.windspeedKmph, desc: desc,
+                    area: d.nearest_area?.[0]?.areaName?.[0]?.value ?? "",
+                    days: (d.weather || []).map(w => {
+                        const wd = w.hourly?.[4]?.weatherDesc?.[0]?.value ?? ""
+                        return { date: w.date, max: w.maxtempC, min: w.mintempC, desc: wd, icon: root.weatherIconFor(wd, false) }
+                    })
+                }
+                root.weatherText = c.temp_C + "°C"
+                root.weatherIcon = root.weatherIconFor(desc, h >= 19 || h < 6)
             }
         }
     }
-    Timer { interval: 30 * 60 * 1000; repeat: true; running: true; onTriggered: weather.running = true }
+    Timer { interval: 30 * 60 * 1000; repeat: true; running: true; onTriggered: weatherProc.running = true }
 
     IpcHandler {
         target: "panel"

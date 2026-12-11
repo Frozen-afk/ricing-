@@ -96,7 +96,7 @@ PanelWindow {
                                     required property string modelData
                                     implicitSize: Theme.fs(16)
                                     opacity: ws.active ? 1 : 0.7
-                                    source: Quickshell.iconPath(DesktopEntries.heuristicLookup(modelData)?.icon ?? modelData, "application-x-executable")
+                                    source: Sys.appIcon(modelData)
                                 }
                             }
                         }
@@ -112,22 +112,6 @@ PanelWindow {
                             onClicked: Hyprland.dispatch("hl.dsp.focus({ workspace = " + ws.wsId + " })")
                         }
                     }
-                }
-            }
-        }
-
-        Pill {
-            visible: title.text !== ""
-            width: Math.max(0, Math.min(title.implicitWidth + 32, clockPill.x - wsPill.width - leftRow.spacing - Theme.gap))
-            Label {
-                id: title
-                anchors { fill: parent; leftMargin: 16; rightMargin: 16 }
-                color: Theme.muted
-                text: {
-                    const t = Hyprland.activeToplevel
-                    if (!t || !Hyprland.focusedWorkspace || t.workspace !== Hyprland.focusedWorkspace) return ""
-                    const app = t.wayland?.appId ?? ""
-                    return (app ? app + ": " : "") + t.title
                 }
             }
         }
@@ -278,12 +262,12 @@ PanelWindow {
     // ---------------- popups
     Popup {
         bar: bar; name: "system"; side: "left"
-        SystemCard { Layout.preferredWidth: Theme.fs(440) }
-        MediaCard { Layout.preferredWidth: Theme.fs(440); Layout.preferredHeight: Theme.fs(290) }
+        SystemCard { Layout.preferredWidth: Theme.fs(600) }
+        MediaCard { Layout.fillWidth: true }
     }
     Popup {
         bar: bar; name: "calendar"; side: "center"
-        CalendarCard { Layout.preferredWidth: Theme.fs(290); Layout.preferredHeight: Theme.fs(270 + upcoming.length * 24) }
+        CalendarCard { Layout.preferredWidth: Theme.fs(590) }
     }
     Popup {
         bar: bar; name: "notifs"; side: "right"
@@ -291,6 +275,6 @@ PanelWindow {
     }
     Popup {
         bar: bar; name: "quick"; side: "right"
-        QuickCard { Layout.preferredWidth: Theme.fs(380) }
+        QuickCard { Layout.preferredWidth: Theme.fs(430) }
     }
 }

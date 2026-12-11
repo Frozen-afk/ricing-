@@ -25,13 +25,15 @@ inputbar {
     children: [ prompt, entry ];
 }
 prompt { text-color: @mauve; }
-entry { placeholder: "Search apps, commands, windows"; placeholder-color: @faint; cursor: text; }
-listview { lines: 7; columns: 1; spacing: 4px; fixed-height: false; scrollbar: false; }
+entry { text-color: @fg; placeholder: "Search apps, commands, windows"; placeholder-color: @faint; cursor: text; }
+listview { border: 0; lines: 7; columns: 1; spacing: 4px; fixed-height: false; scrollbar: false; }
 element { padding: 10px 12px; spacing: 12px; border-radius: 10px; }
-element normal.normal, element alternate.normal { background-color: transparent; }
+element normal.normal, element alternate.normal { background-color: transparent; text-color: @fg; }
+element normal.active, element alternate.active { background-color: transparent; text-color: @sapphire; }
+element selected.active { background-image: linear-gradient(to right, #cba6f7, #74c7ec); text-color: #1e1e2e; }
 element selected.normal { background-image: linear-gradient(to right, #cba6f7, #74c7ec); text-color: #1e1e2e; }
 element-icon { size: 26px; }
-element-text { vertical-align: 0.5; text-color: inherit; }
+element-text { vertical-align: 0.5; text-color: inherit; highlight: bold #f5c2e7; }
 mode-switcher { spacing: 8px; }
 button { padding: 6px; border-radius: 999px; background-color: @card; text-color: @muted; }
 button selected { background-color: @mauve; text-color: #1e1e2e; }

@@ -1,6 +1,7 @@
 import QtQuick
+import QtQuick.Layouts
 
-// Quick settings toggle pill: icon, title, subtitle.
+// Quick settings tile: icon in a circle on top, title and state below. Gradient when on.
 Rectangle {
     id: t
     property string icon
@@ -10,26 +11,35 @@ Rectangle {
     property bool usable: true
     signal clicked()
 
-    height: Theme.fs(44)
-    radius: height / 2
-    opacity: usable ? 1 : 0.4
+    implicitHeight: Theme.fs(92)
+    radius: Theme.radiusCard + 4
+    opacity: usable ? 1 : 0.45
     border.width: 1
-    border.color: on ? "transparent" : Theme.border
-    gradient: Gradient {
-        orientation: Gradient.Horizontal
-        GradientStop { position: 0; color: t.on ? Theme.alpha(Theme.mauve, 0.85) : Theme.card }
-        GradientStop { position: 1; color: t.on ? Theme.alpha(Theme.sapphire, 0.85) : Theme.card }
+    border.color: on ? "transparent" : ma.containsMouse ? Theme.alpha(Theme.mauve, 0.5) : Theme.border
+    color: on ? "transparent" : ma.containsMouse ? Theme.hover : Theme.card
+    gradient: on ? onG : null
+    Gradient {
+        id: onG
+        GradientStop { position: 0; color: Theme.alpha(Theme.mauve, 0.9) }
+        GradientStop { position: 1; color: Theme.alpha(Theme.sapphire, 0.9) }
     }
+    scale: ma.pressed ? 0.96 : 1
+    Behavior on scale { NumberAnimation { duration: 90 } }
 
-    Row {
-        anchors.verticalCenter: parent.verticalCenter
-        x: 16; spacing: 10
-        Ico { text: t.icon; font.pixelSize: Theme.fs(20); color: t.on ? Theme.base : Theme.text; anchors.verticalCenter: parent.verticalCenter }
-        Column {
-            anchors.verticalCenter: parent.verticalCenter
-            Label { text: t.title; font.weight: Font.DemiBold; color: t.on ? Theme.base : Theme.text; width: t.width - 64 }
-            Label { text: t.sub; visible: text !== ""; font.pixelSize: Theme.fs(11); color: t.on ? Theme.mantle : Theme.muted; width: t.width - 64 }
+    ColumnLayout {
+        anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: Theme.fs(12) }
+        spacing: Theme.fs(6)
+        Rectangle {
+            implicitWidth: Theme.fs(34); implicitHeight: implicitWidth; radius: width / 2
+            color: t.on ? Theme.alpha(Theme.base, 0.25) : Theme.alpha(Theme.mauve, 0.14)
+            Ico { anchors.centerIn: parent; text: t.icon; font.pixelSize: Theme.fs(18); color: t.on ? Theme.base : Theme.mauve }
+        }
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 0
+            Label { text: t.title; font.weight: Font.DemiBold; font.pixelSize: Theme.fs(13); color: t.on ? Theme.base : Theme.text; Layout.fillWidth: true }
+            Label { text: t.sub; visible: text !== ""; font.pixelSize: Theme.fs(11); color: t.on ? Theme.alpha(Theme.base, 0.8) : Theme.muted; Layout.fillWidth: true }
         }
     }
-    MouseArea { anchors.fill: parent; enabled: t.usable; cursorShape: Qt.PointingHandCursor; onClicked: t.clicked() }
+    MouseArea { id: ma; anchors.fill: parent; enabled: t.usable; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: t.clicked() }
 }
