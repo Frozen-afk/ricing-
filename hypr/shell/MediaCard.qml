@@ -10,7 +10,24 @@ import Quickshell.Services.Pipewire
 // level visualizer, seek bar and controls on the right. Hidden when nothing is playing.
 Card {
     id: card
-    readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
+    // local media apps only (Decibels, Showtime, Rhythmbox, Spotify...): browser tabs and the playerctld proxy are left out
+    readonly property var players: Mpris.players.values.filter(p =>
+        !/brave|chrom|firefox|edge|opera|vivaldi|zen|librewolf|epiphany|playerctld/i.test((p.desktopEntry || "") + " " + (p.identity || "") + " " + (p.dbusName || "")))
+    readonly property var player: players.find(p => p.isPlaying) ?? players[0] ?? null
+    // the app's own audio stream in PipeWire, for the volume slider (MPRIS volume is rarely implemented)
+    // (playback streams are "sink" side; their node name is the app name, e.g. "Audio Player")
+    readonly property var stream: !player ? null : Pipewire.nodes.values.find(n => n.isStream && n.isSink && n.audio
+        && (n.name === player.identity || n.properties["application.icon-name"] === player.desktopEntry)) ?? null
+    PwObjectTracker { objects: card.stream ? [card.stream] : [] }
+    // shuffle is hidden for players that ignore it (Decibels plays one file)
+    property bool shuffleWorks: true
+    onPlayerChanged: shuffleWorks = true
+    Timer {
+        id: shuffleCheck
+        property bool wanted
+        interval: 400
+        onTriggered: if (card.player && card.player.shuffle !== wanted) card.shuffleWorks = false
+    }
     readonly property bool has: player !== null
     visible: has
     implicitHeight: row.implicitHeight + Theme.pad * 2
@@ -25,7 +42,7 @@ Card {
     property var levels: Array(32).fill(0)
     PwNodePeakMonitor {
         id: peak
-        node: Pipewire.defaultAudioSink
+        node: card.stream ?? Pipewire.defaultAudioSink   // the player's own level, not browser audio
         enabled: card.visible && (card.player?.isPlaying ?? false)
     }
     Timer {
@@ -128,7 +145,8 @@ Card {
                     MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
                 }
                 Btn { text: Theme.icon.shuffle; active: card.player?.shuffle ?? false
-                      onClicked: if (card.player?.shuffleSupported) card.player.shuffle = !card.player.shuffle }
+                      visible: card.shuffleWorks && (card.player?.shuffleSupported ?? false)
+                      onClicked: { shuffleCheck.wanted = !card.player.shuffle; card.player.shuffle = shuffleCheck.wanted; shuffleCheck.restart() } }
                 Btn { text: Theme.icon.prev; onClicked: card.player?.previous() }
                 Rectangle {
                     width: Theme.fs(40); height: width; radius: width / 2
@@ -137,8 +155,21 @@ Card {
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: card.player?.togglePlaying() }
                 }
                 Btn { text: Theme.icon.next; onClicked: card.player?.next() }
-                Btn { text: Theme.icon.repeat; active: card.has && card.player.loopState !== MprisLoopState.None
-                      onClicked: if (card.player?.loopSupported) card.player.loopState = card.player.loopState === MprisLoopState.None ? MprisLoopState.Playlist : MprisLoopState.None }
+                // off -> repeat this track -> off (the track loop is what single-file players support)
+                Btn { text: card.has && card.player.loopState === MprisLoopState.Track ? "\u{f0458}" : Theme.icon.repeat
+                      active: card.has && card.player.loopState !== MprisLoopState.None
+                      visible: card.player?.loopSupported ?? false
+                      onClicked: card.player.loopState = card.player.loopState === MprisLoopState.None ? MprisLoopState.Track : MprisLoopState.None }
+            }
+
+            // this app's volume only (its PipeWire stream), separate from the system volume
+            Slide {
+                Layout.fillWidth: true
+                Layout.preferredHeight: Theme.fs(30)
+                visible: card.stream !== null
+                icon: card.stream?.audio?.muted ? Theme.icon.volOff : Theme.icon.vol
+                value: card.stream?.audio?.volume ?? 0
+                onMoved: v => { if (card.stream?.audio) card.stream.audio.volume = v }
             }
         }
     }

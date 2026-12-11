@@ -173,7 +173,12 @@ hl.window_rule({ name = "suppress-maximize", match = { class = ".*" }, suppress_
 hl.window_rule({ name = "pdf-own-workspace", match = { class = "^(org.gnome.Papers|org.gnome.Evince|evince)$" }, workspace = "empty" })
 -- audio plays in the background: the player opens hidden on a special workspace (Super+M shows it);
 -- play/pause/skip from the media card (Super+D) or the media keys
-hl.window_rule({ name = "audio-background", match = { class = "^org.gnome.Decibels$" }, workspace = "special:music silent" })
+-- It opens as a small corner window, then scripts/audio-bg.sh hides it once its media controls are up.
+hl.window_rule({ name = "audio-background", match = { class = "^org.gnome.Decibels$" },
+                 float = true, size = "420 180", move = "(monitor_w-440) (monitor_h-200)", no_initial_focus = true })
+hl.on("window.open", function(w)
+    if w and w.class == "org.gnome.Decibels" then hl.exec_cmd(H .. "/scripts/audio-bg.sh " .. w.address) end
+end)
 -- images, video and archives pop up in a centred floating window like on GNOME
 hl.window_rule({ name = "viewers-float", match = { class = "^(org.gnome.(Loupe|Showtime|FileRoller)|eog|mpv)$" },
                  float = true, size = "(monitor_w*0.62) (monitor_h*0.78)", center = true })
