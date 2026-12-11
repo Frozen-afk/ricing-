@@ -1,10 +1,35 @@
-# Rice shell: your normal ~/.bashrc, plus a two-color prompt and fastfetch on open.
+# Rice shell: your normal ~/.bashrc, plus kitty integration, zoxide/fzf/starship when installed, fastfetch on open.
 [ -f ~/.bashrc ] && . ~/.bashrc
 
-__rice_prompt() {
-    local b; b=$(git branch --show-current 2>/dev/null)
-    PS1="\n\[\e[38;2;203;166;247m\]\w\[\e[0m\]${b:+ \[\e[38;2;116;199;236m\] $b\[\e[0m\]} \[\e[38;2;203;166;247m\]❯\[\e[0m\] "
-}
-PROMPT_COMMAND="__rice_prompt${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
+# kitty shell integration (needed for command-finished notifications; not auto-injected with --rcfile)
+if [ -n "$KITTY_INSTALLATION_DIR" ]; then
+    export KITTY_SHELL_INTEGRATION="enabled"
+    . "$KITTY_INSTALLATION_DIR/shell-integration/bash/kitty.bash"
+fi
 
-[ -z "$RICE_FETCHED" ] && export RICE_FETCHED=1 && fastfetch -c ~/.config/hypr/fastfetch.jsonc
+# fzf: Ctrl+R history, Ctrl+T insert file, Alt+C cd into folder. Mocha colours, fd for speed when present.
+if command -v fzf >/dev/null; then
+    eval "$(fzf --bash)"
+    export FZF_DEFAULT_OPTS="--height 45% --layout reverse --border rounded --info inline \
+--color=bg+:#313244,spinner:#f5e0dc,hl:#f38ba8,fg:#cdd6f4,header:#f38ba8,info:#cba6f7,pointer:#f5e0dc \
+--color=marker:#b4befe,fg+:#cdd6f4,prompt:#cba6f7,hl+:#f38ba8,border:#585b70"
+    command -v fd >/dev/null && export FZF_DEFAULT_COMMAND="fd --type f --hidden --exclude .git" \
+        FZF_CTRL_T_COMMAND="fd --type f --hidden --exclude .git" FZF_ALT_C_COMMAND="fd --type d --hidden --exclude .git"
+fi
+
+# zoxide: `z proj` jumps to the best match, `zi` picks with fzf.
+command -v zoxide >/dev/null && eval "$(zoxide init bash)"
+
+# starship prompt if installed, else the built-in two-colour prompt.
+if command -v starship >/dev/null; then
+    export STARSHIP_CONFIG="$HOME/.config/hypr/starship.toml"
+    eval "$(starship init bash)"
+else
+    __rice_prompt() {
+        local b; b=$(git branch --show-current 2>/dev/null)
+        PS1="\n\[\e[38;2;203;166;247m\]\w\[\e[0m\]${b:+ \[\e[38;2;116;199;236m\] $b\[\e[0m\]} \[\e[38;2;203;166;247m\]❯\[\e[0m\] "
+    }
+    PROMPT_COMMAND="__rice_prompt${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
+fi
+
+[ -z "$RICE_FETCHED" ] && [ -z "$RICE_NOFETCH" ] && export RICE_FETCHED=1 && fastfetch -c ~/.config/hypr/fastfetch.jsonc

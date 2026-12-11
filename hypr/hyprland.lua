@@ -28,6 +28,7 @@ hl.env("KITTY_CONFIG_DIRECTORY", H .. "/kitty")   -- rice kitty, your GNOME kitt
 hl.env("NVIM_APPNAME", "nvim-rice")               -- rice neovim lives in ~/.config/nvim-rice
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("GDK_BACKEND", "wayland,x11,*")
+hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")   -- VS Code, Electron apps run native Wayland (sharp text)
 
 -- Files open with the same apps as GNOME: see xdg-data/ (linked into ~/.local/share/applications
 -- by hyprland.start below and by install.sh).
@@ -165,6 +166,9 @@ hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 hl.layer_rule({ name = "qs-blur", match = { namespace = "^rice-.*" }, blur = true, ignore_alpha = 0.2 })
 hl.layer_rule({ name = "rofi-blur", match = { namespace = "^rofi$" }, blur = true, ignore_alpha = 0.2, dim_around = true })
 
+-- scratchpad: a terminal is started the first time the special workspace opens
+hl.workspace_rule({ workspace = "special:term", on_created_empty = "env RICE_NOFETCH=1 kitty --class rice-scratch" })
+hl.window_rule({ name = "scratch-float", match = { class = "^rice-scratch$" }, float = true, size = "(monitor_w*0.7) (monitor_h*0.62)", center = true })
 hl.window_rule({ name = "suppress-maximize", match = { class = ".*" }, suppress_event = "maximize" })
 hl.window_rule({ name = "float-dialogs", match = { class = "^(pavucontrol|nm-connection-editor|blueman-manager|org.gnome.Calculator)$" }, float = true })
 
@@ -190,6 +194,8 @@ hl.bind(mod .. " + F",      hl.dsp.window.fullscreen())
 hl.bind(mod .. " + J",      hl.dsp.layout("togglesplit"))
 hl.bind(mod .. " + L",      hl.dsp.exec_cmd("pidof hyprlock || hyprlock -c " .. H .. "/hyprlock.conf"))
 hl.bind(mod .. " + SHIFT + E", hl.dsp.exit())
+hl.bind(mod .. " + GRAVE",  hl.dsp.workspace.toggle_special("term"))  -- scratchpad terminal (Super+`)
+hl.bind(mod .. " + P",      hl.dsp.exec_cmd(H .. "/scripts/projects.sh"))
 hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd(shot .. " area"))
 hl.bind("Print",              hl.dsp.exec_cmd(shot .. " area"))
 hl.bind("SHIFT + Print",      hl.dsp.exec_cmd(shot .. " full"))

@@ -54,7 +54,8 @@ plan.md                 original design plan
 sudo dnf copr enable sdegler/hyprland
 sudo dnf install hyprland xdg-desktop-portal-hyprland hyprlock hyprpolkitagent \
     quickshell kitty fastfetch rofi neovim grim slurp wl-clipboard brightnessctl playerctl \
-    hypridle cliphist satty loupe
+    hypridle cliphist satty loupe zoxide fzf fd-find
+# optional prompt: sudo dnf copr enable atim/starship && sudo dnf install starship
 # optional, for the GPU mode switch: envycontrol
 git clone https://github.com/<you>/<repo>.git ~/dotfiles/rice
 ~/dotfiles/rice/install.sh
@@ -75,6 +76,8 @@ Log out, click the gear icon, choose **Hyprland**.
 | `Super+Enter` | Terminal |
 | `Super+Space` | Launcher |
 | `Super+D` / `Super+C` / `Super+N` / `Super+A` | System / calendar / notifications / quick settings |
+| `Super+P` | Project picker: VS Code + terminal in that repo (Alt+1 terminal only, Alt+2 VS Code only) |
+| ``Super+` `` | Scratchpad terminal (drops down, press again to hide) |
 | `Super+V` | Clipboard history |
 | `Super+Shift+V` | Float window |
 | `Super+Q` | Close window |
@@ -86,7 +89,25 @@ Log out, click the gear icon, choose **Hyprland**.
 | `Shift+Print` | Full screenshot |
 | `Super+Shift+E` | Log out |
 
+### Terminal (kitty)
+
+| Key | Action |
+|---|---|
+| `Ctrl+Shift+T` / `Ctrl+Shift+W` | New / close tab |
+| `Ctrl+Shift+Enter` | Split pane (side by side or stacked, by shape) |
+| `Ctrl+Shift+\` / `Ctrl+Shift+-` | Split side by side / stacked |
+| `Alt+Arrows`, `Alt+Shift+Arrows` | Focus / move pane |
+| `Ctrl+Alt+Arrows` | Resize pane |
+| `Ctrl+Shift+Z` | Zoom pane full size and back |
+| `Ctrl+Shift+Q` | Close pane |
+| `Ctrl+R`, `Ctrl+T`, `Alt+C` | fzf: history, insert file, cd into folder |
+| `z name`, `zi` | zoxide: jump to a folder you visited |
+
+A command that runs over 10 s sends a notification when it finishes, if kitty is not focused.
+
 ## Notes
+
+- VS Code and other Electron apps run as native Wayland windows here (`ELECTRON_OZONE_PLATFORM_HINT=auto`, set only in this session).
 
 - The GPU gauge shows the Intel iGPU's current clock as a share of its max clock, because Intel exposes no load percentage in sysfs.
 - Weather comes from wttr.in, which guesses your location from your IP.
