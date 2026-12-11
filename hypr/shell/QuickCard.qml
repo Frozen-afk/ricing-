@@ -21,8 +21,6 @@ Card {
     property string gpuPending: ""      // mode switched to, waiting for reboot
     property bool gpuBusy: false
 
-    // reboot targets from the UEFI boot menu (efibootmgr), like the Custom Reboot extension
-    property var bootTargets: []
     property bool rebootMenu: false
 
     PwObjectTracker { objects: [card.sink] }
@@ -44,22 +42,6 @@ Card {
         property string mode
         command: ["pkexec", "envycontrol", "-s", mode]
         onExited: code => { card.gpuBusy = false; if (code === 0) card.gpuPending = mode }
-    }
-    Process {
-        command: ["efibootmgr"]
-        running: card.visible
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const cur = (text.match(/BootCurrent:\s*(\w+)/) || [])[1]
-                const curName = (text.match(new RegExp("^Boot" + cur + "\\*\\s+([^\\t]+)", "m")) || [])[1]
-                const seen = { [curName]: true }      // hide entries that boot the OS we are in
-                card.bootTargets = text.split("\n")
-                    .map(l => l.match(/^Boot([0-9A-Fa-f]{4})\*\s+([^\t]+)/))
-                    .filter(m => m && m[1] !== cur && !/^EFI (USB|DVD|Network)|^UEFI/.test(m[2]))
-                    .filter(m => !seen[m[2]] && (seen[m[2]] = true))
-                    .map(m => ({ id: m[1], name: m[2].trim() }))
-            }
-        }
     }
 
     // full name from the account (GECOS), falls back to the login name
@@ -126,7 +108,8 @@ Card {
                 property string text
                 property string sub: ""
                 property color tint: Theme.text
-                property string cmd
+                property string action
+                property var target: null
                 Layout.fillWidth: true
                 implicitHeight: Theme.fs(sub ? 48 : 40)
                 radius: Theme.radiusCard - 2
@@ -147,30 +130,30 @@ Card {
                     Ico { text: "\u{f0142}"; color: Theme.faint; font.pixelSize: Theme.fs(14); opacity: mrMa.containsMouse ? 1 : 0 }
                 }
                 MouseArea { id: mrMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                            onClicked: { Sys.panel = ""; card.rebootMenu = false; card.run(parent.cmd) } }
+                            onClicked: { card.rebootMenu = false; Power.show(parent.action, parent.target) } }
             }
 
             ColumnLayout {
                 id: pmCol
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 6 }
                 spacing: 2
-                MenuRow { glyph: Theme.icon.sleep;  text: "Suspend";  tint: Theme.sapphire; cmd: "systemctl suspend" }
-                MenuRow { glyph: Theme.icon.reboot; text: "Restart";  tint: Theme.yellow;   cmd: "systemctl reboot" }
+                MenuRow { glyph: Theme.icon.sleep;  text: "Suspend";  tint: Theme.sapphire; action: "suspend" }
+                MenuRow { glyph: Theme.icon.reboot; text: "Restart";  tint: Theme.yellow;   action: "reboot" }
                 Repeater {
-                    model: card.bootTargets
+                    model: Power.bootTargets
                     MenuRow {
                         required property var modelData
                         glyph: /windows/i.test(modelData.name) ? Theme.icon.windows : Theme.icon.reboot
                         text: "Restart to " + modelData.name
                         sub: "Boots it once, then back to Fedora"
                         tint: Theme.sapphire
-                        cmd: "pkexec efibootmgr -q -n " + modelData.id + " && systemctl reboot"
+                        action: "boot"; target: modelData
                     }
                 }
-                MenuRow { glyph: Theme.icon.firmware; text: "Restart to firmware setup"; sub: "UEFI / BIOS settings"; tint: Theme.peach; cmd: "systemctl reboot --firmware-setup" }
+                MenuRow { glyph: Theme.icon.firmware; text: "Restart to firmware setup"; sub: "UEFI / BIOS settings"; tint: Theme.peach; action: "firmware" }
                 Rectangle { Layout.fillWidth: true; Layout.margins: 4; height: 1; color: Theme.border }
-                MenuRow { glyph: Theme.icon.logout; text: "Log out";   tint: Theme.text; cmd: "hyprctl dispatch 'hl.dsp.exit()'" }
-                MenuRow { glyph: Theme.icon.power;  text: "Shut down"; tint: Theme.red;  cmd: "systemctl poweroff" }
+                MenuRow { glyph: Theme.icon.logout; text: "Log out";   tint: Theme.text; action: "logout" }
+                MenuRow { glyph: Theme.icon.power;  text: "Shut down"; tint: Theme.red;  action: "poweroff" }
             }
         }
 

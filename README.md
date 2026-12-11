@@ -82,13 +82,13 @@ Log out, click the gear icon, choose **Hyprland**.
 | ``Super+` `` | Scratchpad terminal: drops down over everything, same key hides it |
 | `Super+P` | Project picker: `Enter` VS Code + terminal in that repo, `Alt+1` terminal only, `Alt+2` VS Code only |
 | `Super+E` | Files (Nautilus) |
-| `Super+V` | Clipboard history (needs cliphist) |
+| `Super+V` | Clipboard history (needs cliphist), see below |
 | `Super+D` | System monitor + media |
 | `Super+C` | Calendar + weather |
 | `Super+N` | Notifications |
 | `Super+A` | Quick settings (Wi-Fi, Bluetooth, DND, caffeine, dark style, power, GPU mode, power menu) |
 | `Super+L` | Lock screen |
-| `Super+Shift+E` | Log out |
+| `Super+Shift+E` | Session screen: lock, suspend, log out, restart, shut down, restart to Windows / firmware |
 
 ### Windows and workspaces
 
@@ -105,6 +105,30 @@ Log out, click the gear icon, choose **Hyprland**.
 | `Super+Scroll` | Previous / next workspace |
 | `Super+Left drag` | Move window |
 | `Super+Right drag` | Resize window |
+
+### Clipboard (`Super+V`)
+
+| Key / mouse | Action |
+|---|---|
+| Type | Search |
+| `Up` / `Down` | Select |
+| `Enter` or click | Copy and close |
+| `Shift+Enter` or middle-click | Paste into the window underneath |
+| `Delete` (search empty) | Remove the item |
+| Pin icon | Pin / unpin (pinned items stay at the top and survive Clear) |
+| Eye icon | Private mode: stop saving copies |
+| Broom icon | Clear history (click twice) |
+
+### Session screen (`Super+Shift+E`, or the power button in quick settings)
+
+| Key | Action |
+|---|---|
+| `Left` / `Right`, `Enter` | Choose and select |
+| `L` / `S` / `O` / `R` / `P` | Lock / suspend / log out / restart / shut down |
+| `Enter` / `Esc` on the confirmation | Do it / go back |
+| `Esc` | Close |
+
+Log out, restart, shut down, restart to another OS and firmware setup ask first and show which apps will close. Lock and suspend act at once. From a script: `qs -p ~/.config/hypr/shell ipc call power ask reboot`.
 
 ### Screenshots
 
@@ -163,6 +187,8 @@ Volume up/down/mute, mic mute, brightness up/down, play/pause, next, previous. T
 A command that runs over 10 s sends a notification when it finishes, if kitty is not focused.
 
 ## Notes
+
+- Clipboard history keeps text and images (newest 200) through cliphist, which is started by the shell. Image thumbnails are cached in `~/.cache/rice-clip`; pins live in `~/.local/share/rice-clip`. Password managers that mark copies as sensitive are not saved.
 
 - VS Code and other Electron apps run as native Wayland windows here (`ELECTRON_OZONE_PLATFORM_HINT=auto`, set only in this session).
 

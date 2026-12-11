@@ -62,7 +62,6 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(H .. "/scripts/gnome-sync.sh; " .. shell)
     -- optional extras, started only when installed
     hl.exec_cmd("command -v hypridle >/dev/null && hypridle -c " .. H .. "/hypridle.conf")
-    hl.exec_cmd("command -v cliphist >/dev/null && wl-paste --watch cliphist store")
     if not os.getenv("RICE_TEST") then           -- skipped when test-running nested inside GNOME
         hl.exec_cmd("/usr/libexec/hyprpolkitagent")
     end
@@ -178,7 +177,6 @@ hl.window_rule({ name = "float-dialogs", match = { class = "^(pavucontrol|nm-con
 local mod = "SUPER"
 local ipc = shell .. " ipc call panel "
 local shot = H .. "/scripts/screenshot.sh"
-local clip = "cliphist list | rofi -dmenu -p Clipboard -config " .. H .. "/rofi/config.rasi | cliphist decode | wl-copy"
 
 hl.bind(mod .. " + RETURN", hl.dsp.exec_cmd(terminal))
 hl.bind(mod .. " + SPACE",  hl.dsp.exec_cmd(launcher))
@@ -188,12 +186,12 @@ hl.bind(mod .. " + A",      hl.dsp.exec_cmd(ipc .. "toggle quick"))
 hl.bind(mod .. " + C",      hl.dsp.exec_cmd(ipc .. "toggle calendar"))
 hl.bind(mod .. " + Q",      hl.dsp.window.close())
 hl.bind(mod .. " + E",      hl.dsp.exec_cmd("nautilus"))
-hl.bind(mod .. " + V",      hl.dsp.exec_cmd(clip))      -- clipboard history (needs cliphist)
+hl.bind(mod .. " + V",      hl.dsp.exec_cmd(ipc .. "toggle clipboard"))  -- clipboard history (needs cliphist)
 hl.bind(mod .. " + SHIFT + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mod .. " + F",      hl.dsp.window.fullscreen())
 hl.bind(mod .. " + J",      hl.dsp.layout("togglesplit"))
 hl.bind(mod .. " + L",      hl.dsp.exec_cmd("pidof hyprlock || hyprlock -c " .. H .. "/hyprlock.conf"))
-hl.bind(mod .. " + SHIFT + E", hl.dsp.exit())
+hl.bind(mod .. " + SHIFT + E", hl.dsp.exec_cmd(ipc .. "toggle session"))  -- lock / suspend / log out / restart / shut down
 hl.bind(mod .. " + GRAVE",  hl.dsp.workspace.toggle_special("term"))  -- scratchpad terminal (Super+`)
 hl.bind(mod .. " + P",      hl.dsp.exec_cmd(H .. "/scripts/projects.sh"))
 hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd(shot .. " area"))

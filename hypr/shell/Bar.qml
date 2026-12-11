@@ -270,6 +270,10 @@ PanelWindow {
         CalendarCard { Layout.preferredWidth: Theme.fs(590) }
     }
     Popup {
+        bar: bar; name: "clipboard"; side: "center"; grabKeys: true
+        ClipCard { Layout.preferredWidth: Theme.fs(480) }
+    }
+    Popup {
         bar: bar; name: "notifs"; side: "right"
         NotifCard { Layout.preferredWidth: Theme.fs(340) }
     }

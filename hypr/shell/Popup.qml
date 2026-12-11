@@ -10,6 +10,7 @@ PanelWindow {
     required property var bar
     property string name
     property string side: "right"          // left | center | right
+    property bool grabKeys: false          // take the keyboard while open (for popups you type into)
     default property alias content: col.data
 
     screen: bar.screen
@@ -25,7 +26,7 @@ PanelWindow {
     color: "transparent"
     WlrLayershell.namespace: "rice-popup"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+    WlrLayershell.keyboardFocus: grabKeys && open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
 
     // the bar stays part of the grab, so its buttons can switch or close popups
     HyprlandFocusGrab {
