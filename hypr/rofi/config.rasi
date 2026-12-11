@@ -1,0 +1,37 @@
+/* Spotlight-style launcher: centered, frosted, Catppuccin Mocha. */
+configuration {
+    modes: "drun,run,window";
+    show-icons: true;
+    icon-theme: "Adwaita";
+    display-drun: "Apps";
+    display-run: "Commands";
+    display-window: "Windows";
+    drun-display-format: "{name}";
+    font: "Inter 12";
+    kb-cancel: "Escape,Super+space";
+}
+* {
+    bg: #1e1e2ee0; card: #31324499; fg: #cdd6f4; muted: #a6adc8; faint: #6c7086;
+    mauve: #cba6f7; sapphire: #74c7ec; border: #cba6f740;
+    background-color: transparent; text-color: @fg;
+}
+window {
+    width: 640px; location: center; anchor: center; y-offset: -120px;
+    background-color: @bg; border: 1px; border-color: @border; border-radius: 14px;
+}
+mainbox { padding: 14px; spacing: 12px; children: [ inputbar, listview, mode-switcher ]; }
+inputbar {
+    padding: 12px 16px; spacing: 12px; border-radius: 10px; background-color: @card;
+    children: [ prompt, entry ];
+}
+prompt { text-color: @mauve; font: "Inter SemiBold 12"; }
+entry { placeholder: "Search apps, commands, windows"; placeholder-color: @faint; cursor: text; }
+listview { lines: 7; columns: 1; spacing: 4px; fixed-height: false; scrollbar: false; }
+element { padding: 10px 12px; spacing: 12px; border-radius: 10px; }
+element normal.normal, element alternate.normal { background-color: transparent; }
+element selected.normal { background-image: linear-gradient(to right, #cba6f7, #74c7ec); text-color: #1e1e2e; }
+element-icon { size: 26px; }
+element-text { vertical-align: 0.5; text-color: inherit; }
+mode-switcher { spacing: 8px; }
+button { padding: 6px; border-radius: 999px; background-color: @card; text-color: @muted; }
+button selected { background-color: @mauve; text-color: #1e1e2e; }

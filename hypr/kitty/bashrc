@@ -1,0 +1,10 @@
+# Rice shell: your normal ~/.bashrc, plus a two-color prompt and fastfetch on open.
+[ -f ~/.bashrc ] && . ~/.bashrc
+
+__rice_prompt() {
+    local b; b=$(git branch --show-current 2>/dev/null)
+    PS1="\n\[\e[38;2;203;166;247m\]\w\[\e[0m\]${b:+ \[\e[38;2;116;199;236m\] $b\[\e[0m\]} \[\e[38;2;203;166;247m\]❯\[\e[0m\] "
+}
+PROMPT_COMMAND="__rice_prompt${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
+
+[ -z "$RICE_FETCHED" ] && export RICE_FETCHED=1 && fastfetch -c ~/.config/hypr/fastfetch.jsonc

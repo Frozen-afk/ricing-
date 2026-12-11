@@ -1,0 +1,4 @@
+# Your events for the dashboard calendar, one per line:
+# YYYY-MM-DD HH:MM Title
+# Example:
+# 2026-12-14 14:00 Standup

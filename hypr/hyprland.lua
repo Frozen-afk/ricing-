@@ -1,0 +1,172 @@
+-- Hyprland rice: Catppuccin Mocha, mauve -> sapphire accent.
+-- Everything this session uses lives in ~/.config/hypr, so GNOME is untouched.
+
+local H = os.getenv("HOME") .. "/.config/hypr"
+
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+
+------------------------------------------------------------------
+-- Environment (only inside this session)
+------------------------------------------------------------------
+hl.env("XCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("KITTY_CONFIG_DIRECTORY", H .. "/kitty")   -- rice kitty, your GNOME kitty config stays as is
+hl.env("NVIM_APPNAME", "nvim-rice")               -- rice neovim lives in ~/.config/nvim-rice
+hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+hl.env("GDK_BACKEND", "wayland,x11,*")
+
+local terminal = "kitty"
+local launcher = "rofi -show drun -config " .. H .. "/rofi/config.rasi"
+local shell    = "qs -p " .. H .. "/shell"
+
+------------------------------------------------------------------
+-- Autostart
+------------------------------------------------------------------
+hl.on("hyprland.start", function()
+    hl.exec_cmd(shell)                          -- wallpaper, bar, dashboard, notifications
+    if not os.getenv("RICE_TEST") then           -- skipped when test-running nested inside GNOME
+        hl.exec_cmd("/usr/libexec/hyprpolkitagent")
+    end
+end)
+
+------------------------------------------------------------------
+-- Look and feel
+------------------------------------------------------------------
+hl.config({
+    general = {
+        gaps_in     = 6,     -- 6 + 6 = 12px between windows
+        gaps_out    = 16,
+        border_size = 2,
+        col = {
+            active_border   = { colors = { "rgba(cba6f7ff)", "rgba(74c7ecff)" }, angle = 45 },
+            inactive_border = "rgba(cba6f740)",
+        },
+        resize_on_border = true,
+        layout = "dwindle",
+    },
+
+    decoration = {
+        rounding       = 14,
+        rounding_power = 2,
+        active_opacity   = 1.0,
+        inactive_opacity = 0.92,
+        dim_inactive = true,
+        dim_strength = 0.08,
+
+        shadow = {
+            enabled      = true,
+            range        = 32,
+            render_power = 3,
+            offset       = "0 8",
+            color        = "rgba(00000066)",
+        },
+
+        glow = {
+            enabled      = true,
+            range        = 14,
+            render_power = 3,
+            color          = "rgba(cba6f755)",
+            color_inactive = "rgba(00000000)",
+        },
+
+        blur = {
+            enabled  = true,
+            size     = 8,
+            passes   = 3,
+            noise    = 0.02,
+            vibrancy = 0.17,
+            popups   = true,
+        },
+    },
+
+    animations = { enabled = true },
+
+    ecosystem = { no_donation_nag = true, no_update_news = true },
+
+    dwindle = { preserve_split = true },
+
+    misc = {
+        force_default_wallpaper = 0,
+        disable_hyprland_logo   = true,
+        disable_splash_rendering = true,
+    },
+
+    input = {
+        kb_layout    = "us",
+        follow_mouse = 1,
+        touchpad = { natural_scroll = true },
+    },
+})
+
+hl.curve("smooth",  { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
+hl.curve("linear",  { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
+hl.curve("spring",  { type = "spring", mass = 1, stiffness = 238.1191, damping = 24.21279333 })
+
+hl.animation({ leaf = "global",     enabled = true, speed = 10,  bezier = "default" })
+hl.animation({ leaf = "border",     enabled = true, speed = 5,   bezier = "smooth" })
+hl.animation({ leaf = "borderangle",enabled = true, speed = 60,  bezier = "linear", style = "loop" })
+hl.animation({ leaf = "windows",    enabled = true, speed = 4.8, spring = "spring" })
+hl.animation({ leaf = "windowsIn",  enabled = true, speed = 4.1, spring = "spring", style = "popin 87%" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.5, bezier = "linear", style = "popin 87%" })
+hl.animation({ leaf = "fade",       enabled = true, speed = 3,   bezier = "smooth" })
+hl.animation({ leaf = "layersIn",   enabled = true, speed = 4,   bezier = "smooth", style = "slide" })
+hl.animation({ leaf = "layersOut",  enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 4,   bezier = "smooth", style = "slidefade 15%" })
+
+hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+
+------------------------------------------------------------------
+-- Rules
+------------------------------------------------------------------
+-- Frosted glass behind every Quickshell surface.
+hl.layer_rule({ name = "qs-blur", match = { namespace = "^rice-.*" }, blur = true, ignore_alpha = 0.2 })
+hl.layer_rule({ name = "rofi-blur", match = { namespace = "^rofi$" }, blur = true, ignore_alpha = 0.2, dim_around = true })
+
+hl.window_rule({ name = "suppress-maximize", match = { class = ".*" }, suppress_event = "maximize" })
+hl.window_rule({ name = "float-dialogs", match = { class = "^(pavucontrol|nm-connection-editor|blueman-manager|org.gnome.Calculator)$" }, float = true })
+
+------------------------------------------------------------------
+-- Keybinds (SUPER = Windows key)
+------------------------------------------------------------------
+local mod = "SUPER"
+local ipc = shell .. " ipc call "
+
+hl.bind(mod .. " + RETURN", hl.dsp.exec_cmd(terminal))
+hl.bind(mod .. " + SPACE",  hl.dsp.exec_cmd(launcher))
+hl.bind(mod .. " + D",      hl.dsp.exec_cmd(ipc .. "dash toggle"))
+hl.bind(mod .. " + Q",      hl.dsp.window.close())
+hl.bind(mod .. " + E",      hl.dsp.exec_cmd("nautilus"))
+hl.bind(mod .. " + V",      hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mod .. " + F",      hl.dsp.window.fullscreen())
+hl.bind(mod .. " + J",      hl.dsp.layout("togglesplit"))
+hl.bind(mod .. " + L",      hl.dsp.exec_cmd("hyprlock -c " .. H .. "/hyprlock.conf"))
+hl.bind(mod .. " + SHIFT + E", hl.dsp.exit())
+hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd("grim -g \"$(slurp)\" - | wl-copy"))
+hl.bind("Print", hl.dsp.exec_cmd("mkdir -p ~/Pictures/Screenshots && grim ~/Pictures/Screenshots/$(date +%F_%H-%M-%S).png"))
+
+for _, d in ipairs({ "left", "right", "up", "down" }) do
+    hl.bind(mod .. " + " .. d, hl.dsp.focus({ direction = d }))
+    hl.bind(mod .. " + SHIFT + " .. d, hl.dsp.window.move({ direction = d }))
+end
+
+for i = 1, 10 do
+    local key = i % 10
+    hl.bind(mod .. " + " .. key,         hl.dsp.focus({ workspace = i }))
+    hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
+end
+
+hl.bind(mod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
+hl.bind(mod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
+hl.bind(mod .. " + mouse:272",  hl.dsp.window.drag(),   { mouse = true })
+hl.bind(mod .. " + mouse:273",  hl.dsp.window.resize(), { mouse = true })
+
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true })
+hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true })
+hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"), { locked = true, repeating = true })
+hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
+hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
+hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
