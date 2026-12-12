@@ -64,6 +64,7 @@ require("lazy").setup({
       },
     },
   },
+  { "neovim/nvim-lspconfig", lazy = false },   -- server definitions only; setup is below
   { "lewis6991/gitsigns.nvim", opts = {} },
   { "lukas-reineke/indent-blankline.nvim", main = "ibl", opts = { scope = { enabled = true } } },
   { "folke/which-key.nvim", event = "VeryLazy", opts = { preset = "modern" } },
@@ -88,6 +89,40 @@ do
                     kanagawa = "kanagawa-dragon", everforest = "everforest" })[name] or "catppuccin"
   if not pcall(vim.cmd.colorscheme, scheme) then pcall(vim.cmd.colorscheme, "catppuccin") end
 end
+
+-- Language servers: Neovim's own LSP client + completion popup (no completion plugin needed).
+-- Each server starts only if it is installed:
+--   lua-language-server   (Lua: this file, hyprland.lua)    sudo dnf copr enable ... or GitHub release
+--   qmlls                 (QML: the shell)                    sudo dnf install qt6-qtdeclarative-devel
+--   bash-language-server  (shell scripts)                     npm i -g bash-language-server
+vim.lsp.config("lua_ls", { settings = { Lua = { diagnostics = { globals = { "vim", "hl" } } } } })
+vim.lsp.config("qmlls", { cmd = { vim.fn.exepath("qmlls") ~= "" and "qmlls" or "/usr/lib64/qt6/bin/qmlls", "-I", "/usr/lib64/qt6/qml" } })
+for name, bin in pairs({ lua_ls = "lua-language-server", qmlls = "qmlls", bashls = "bash-language-server" }) do
+  if vim.fn.executable(bin) == 1 or (name == "qmlls" and vim.fn.executable("/usr/lib64/qt6/bin/qmlls") == 1) then
+    vim.lsp.enable(name)
+  end
+end
+vim.diagnostic.config({ virtual_text = { spacing = 2, prefix = "●" }, severity_sort = true, float = { border = "rounded" } })
+vim.o.completeopt = "menuone,noselect,popup,fuzzy"
+vim.o.pumborder = "rounded"
+vim.api.nvim_create_autocmd("LspAttach", {
+  callback = function(ev)
+    local client = vim.lsp.get_client_by_id(ev.data.client_id)
+    if client and client:supports_method("textDocument/completion") then
+      vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
+    end
+    local o = function(desc) return { buffer = ev.buf, desc = desc } end
+    vim.keymap.set("n", "gd", vim.lsp.buf.definition, o("Go to definition"))
+    vim.keymap.set("n", "<leader>r", vim.lsp.buf.rename, o("Rename symbol"))
+    vim.keymap.set("n", "<leader>a", vim.lsp.buf.code_action, o("Code action"))
+    vim.keymap.set("n", "<leader>f", function() vim.lsp.buf.format() end, o("Format file"))
+    vim.keymap.set("n", "<leader>d", vim.diagnostic.open_float, o("Show diagnostic"))
+  end,
+})
+-- Tab / Shift+Tab move through the popup, Enter accepts
+vim.keymap.set("i", "<Tab>", function() return vim.fn.pumvisible() == 1 and "<C-n>" or "<Tab>" end, { expr = true })
+vim.keymap.set("i", "<S-Tab>", function() return vim.fn.pumvisible() == 1 and "<C-p>" or "<S-Tab>" end, { expr = true })
+vim.keymap.set("i", "<CR>", function() return vim.fn.pumvisible() == 1 and vim.fn.complete_info({ "selected" }).selected ~= -1 and "<C-y>" or "<CR>" end, { expr = true })
 
 local map = vim.keymap.set
 map("n", "<leader>w", "<cmd>w<cr>", { desc = "Save" })

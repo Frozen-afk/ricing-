@@ -1,12 +1,14 @@
 /* Spotlight-style launcher: centered, frosted. Colours come from colors.rasi (scripts/theme.sh). */
 @import "gnome.rasi"   /* GNOME UI font and text size, written at login */
 configuration {
-    modes: "drun,run,window";
+    modes: "drun,calc:~/.config/hypr/rofi/calc.sh,files:~/.config/hypr/rofi/files.sh,window,run";
     show-icons: true;
     icon-theme: "Adwaita";
     display-drun: "Apps";
     display-run: "Commands";
     display-window: "Windows";
+    display-calc: "Calc";
+    display-files: "Files";
     drun-display-format: "{name}";
     kb-cancel: "Escape,Super+space";
 }

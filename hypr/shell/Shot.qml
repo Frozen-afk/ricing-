@@ -41,10 +41,11 @@ Singleton {
     }
 
     // r in logical pixels of the monitor; null = whole screen
-    function capture(r) {
-        const src = dir + (pointer ? "/cursor.png" : "/plain.png")
+    // text = true: read the text in the area and copy it instead of saving an image
+    function capture(r, text) {
+        const src = dir + (pointer && !text ? "/cursor.png" : "/plain.png")
         const s = mon.scale
-        const args = [script, "save", src]
+        const args = [script, text ? "ocr" : "save", src]
         if (r) args.push([r.x, r.y, r.width, r.height].map(v => Math.round(v * s)).join(","))
         Sys.panel = ""
         Quickshell.execDetached(args)

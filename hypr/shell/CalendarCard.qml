@@ -26,9 +26,27 @@ Card {
         onLoaded: card.events = text().split("\n")
             .map(l => l.trim().match(/^(\d{4}-\d{2}-\d{2})\s+(\d{1,2}:\d{2})\s+(.+)$/))
             .filter(m => m)
-            .map(m => ({ day: m[1], time: m[2], title: m[3] }))
+            .map(m => ({ day: m[1], time: m[2], title: m[3], raw: m[0] }))
             .sort((a, b) => (a.day + a.time).localeCompare(b.day + b.time))
     }
+
+    // "14:30 Standup", "2pm Gym", "9:15am Call" -> appends "YYYY-MM-DD HH:MM Title" for the selected day
+    function addEvent(input) {
+        const m = input.trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s+(.+)$/i)
+        if (!m) return false
+        let h = parseInt(m[1]); const min = m[2] ?? "00", ap = (m[3] || "").toLowerCase()
+        if (ap === "pm" && h < 12) h += 12
+        if (ap === "am" && h === 12) h = 0
+        if (h > 23 || parseInt(min) > 59) return false
+        const old = agendaFile.text()
+        agendaFile.setText(old + (old && !old.endsWith("\n") ? "\n" : "") + iso(selected) + " " + String(h).padStart(2, "0") + ":" + min + " " + m[4] + "\n")
+        return true
+    }
+    function removeEvent(raw) {
+        const lines = agendaFile.text().split("\n"), i = lines.findIndex(l => l.trim() === raw)
+        if (i >= 0) { lines.splice(i, 1); agendaFile.setText(lines.join("\n")) }
+    }
+    property bool adding: false
 
     function iso(d) { return Qt.formatDate(d, "yyyy-MM-dd") }
     function to12h(t) {
@@ -187,9 +205,36 @@ Card {
                 font.weight: Font.DemiBold; Layout.fillWidth: true
             }
             Label {
-                text: "+ Add"; color: Theme.mauve; font.pixelSize: Theme.fs(12); font.weight: Font.DemiBold
+                text: card.adding ? "Cancel" : "+ Add"; color: Theme.mauve; font.pixelSize: Theme.fs(12); font.weight: Font.DemiBold
                 MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor
-                            onClicked: { Sys.panel = ""; Quickshell.execDetached(["xdg-open", agendaFile.path]) } }
+                            onClicked: { card.adding = !card.adding; if (card.adding) newEvent.forceActiveFocus() } }
+            }
+        }
+        // inline new event: "14:30 Standup" or "2pm Gym", Enter to save, Esc to cancel
+        Rectangle {
+            visible: card.adding
+            Layout.fillWidth: true
+            implicitHeight: Theme.fs(38)
+            radius: Theme.radiusCard
+            color: Theme.subtle
+            border.width: 1; border.color: newEvent.bad ? Theme.red : newEvent.activeFocus ? Theme.mauve : Theme.border
+            TextInput {
+                id: newEvent
+                property bool bad: false
+                anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
+                verticalAlignment: TextInput.AlignVCenter
+                color: Theme.text; selectionColor: Theme.mauve; selectedTextColor: Theme.base
+                font.family: Theme.ui; font.pixelSize: Theme.fs(13)
+                clip: true
+                onTextChanged: bad = false
+                Keys.onReturnPressed: { if (card.addEvent(text)) { text = ""; card.adding = false } else bad = true }
+                Keys.onEscapePressed: { text = ""; card.adding = false }
+                Text {
+                    visible: !parent.text
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "14:30 Standup  ·  2pm Gym"
+                    color: Theme.faint; font: parent.font
+                }
             }
         }
         Repeater {
@@ -208,6 +253,15 @@ Card {
                     spacing: Theme.fs(10)
                     Label { text: card.to12h(modelData.time); color: Theme.muted; font.pixelSize: Theme.fs(12); width: Theme.fs(62) }
                     Label { text: modelData.title; font.weight: Font.Medium }
+                }
+                // hover: remove this event
+                MouseArea { id: evMa; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton }
+                Ico {
+                    visible: evMa.containsMouse || delMa.containsMouse
+                    anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                    text: Theme.icon.close; color: delMa.containsMouse ? Theme.red : Theme.faint; font.pixelSize: Theme.fs(14)
+                    MouseArea { id: delMa; anchors.fill: parent; anchors.margins: -6; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: card.removeEvent(modelData.raw) }
                 }
             }
         }

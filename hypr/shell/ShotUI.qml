@@ -6,7 +6,7 @@ import Quickshell.Wayland
 // Full-screen screenshot UI over a frozen image of the monitor, like GNOME's:
 // Selection (drag a new area, drag inside to move, drag handles to resize), Screen, or Window (click one).
 // Nothing is taken on mouse release; press the capture button, Enter or Space. Esc closes.
-// Keys: S / C / W switch mode, P toggles the pointer, arrows move the selection (Shift = 10 px),
+// Keys: S / C / W switch mode, P toggles the pointer, T copies the text in the area (OCR), arrows move the selection (Shift = 10 px),
 // Ctrl+arrows resize it.
 PanelWindow {
     id: win
@@ -30,13 +30,13 @@ PanelWindow {
         : Shot.mode === "window" ? (Shot.wins[winSel] ? Qt.rect(Shot.wins[winSel].x, Shot.wins[winSel].y, Shot.wins[winSel].w, Shot.wins[winSel].h) : null)
         : Shot.sel
 
-    function capture() {
+    function capture(text) {
         if (!target) return
-        if (Shot.mode === "screen") return Shot.capture(null)
+        if (Shot.mode === "screen") return Shot.capture(null, text)
         // clamp to the screen
         const x = Math.max(0, target.x), y = Math.max(0, target.y)
         const r = Qt.rect(x, y, Math.min(width, target.x + target.width) - x, Math.min(height, target.y + target.height) - y)
-        if (r.width >= 1 && r.height >= 1) Shot.capture(r)
+        if (r.width >= 1 && r.height >= 1) Shot.capture(r, text)
     }
     function setSel(x, y, w, h) {
         w = Math.max(1, Math.min(w, width)); h = Math.max(1, Math.min(h, height))
@@ -231,6 +231,14 @@ PanelWindow {
 
             Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: Theme.fs(44); Layout.leftMargin: 6; Layout.rightMargin: 6; color: Theme.border }
 
+            // copy the text in the area instead of an image (tesseract)
+            Rectangle {
+                Layout.preferredWidth: Theme.fs(48); Layout.preferredHeight: Theme.fs(48); radius: width / 2
+                color: txMa.containsMouse ? Theme.alpha(Theme.sapphire, 0.22) : "transparent"
+                border.width: 1; border.color: txMa.containsMouse ? Theme.alpha(Theme.sapphire, 0.6) : Theme.border
+                Ico { anchors.centerIn: parent; text: "\u{f0284}"; font.pixelSize: Theme.fs(20); color: txMa.containsMouse ? Theme.sapphire : Theme.muted }
+                MouseArea { id: txMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.capture(true) }
+            }
             // show pointer
             Rectangle {
                 Layout.preferredWidth: Theme.fs(48); Layout.preferredHeight: Theme.fs(48); radius: width / 2
@@ -259,8 +267,8 @@ PanelWindow {
         color: Qt.rgba(0, 0, 0, 0.6)
         Label {
             id: hint; anchors.centerIn: parent; color: "white"; font.pixelSize: Theme.fs(11)
-            text: Shot.mode === "selection" ? "Drag to select · drag inside to move · Enter to capture"
-                : Shot.mode === "window" ? "Click a window · Enter to capture" : "Enter to capture the whole screen"
+            text: Shot.mode === "selection" ? "Drag to select · drag inside to move · Enter to capture · T copies text"
+                : Shot.mode === "window" ? "Click a window · Enter to capture · T copies text" : "Enter to capture the whole screen · T copies text"
         }
     }
 
@@ -277,6 +285,7 @@ PanelWindow {
             else if (k === Qt.Key_C) Shot.mode = "screen"
             else if (k === Qt.Key_W) Shot.mode = "window"
             else if (k === Qt.Key_P) Shot.pointer = !Shot.pointer
+            else if (k === Qt.Key_T) win.capture(true)
             else if (Shot.mode === "window" && (k === Qt.Key_Tab || k === Qt.Key_Right || k === Qt.Key_Down))
                 win.winSel = (win.winSel + 1) % Math.max(1, Shot.wins.length)
             else if (Shot.mode === "window" && (k === Qt.Key_Left || k === Qt.Key_Up))

@@ -54,9 +54,11 @@ plan.md                 original design plan
 sudo dnf copr enable sdegler/hyprland
 sudo dnf install hyprland xdg-desktop-portal-hyprland hyprlock hyprpolkitagent \
     quickshell kitty fastfetch rofi neovim grim wl-clipboard ImageMagick brightnessctl playerctl \
-    hypridle cliphist satty loupe zoxide fzf fd-find
+    hypridle cliphist satty loupe zoxide fzf fd-find tesseract tesseract-langpack-eng qalculate
 # optional prompt: sudo dnf copr enable atim/starship && sudo dnf install starship
 # optional, for the GPU mode switch: envycontrol
+# optional Neovim language servers: sudo dnf install qt6-qtdeclarative-devel (qmlls); npm i -g bash-language-server;
+#   lua-language-server from its GitHub releases
 git clone https://github.com/<you>/<repo>.git ~/dotfiles/rice
 ~/dotfiles/rice/install.sh
 ```
@@ -78,7 +80,7 @@ Log out, click the gear icon, choose **Hyprland**.
 | Key | Action |
 |---|---|
 | `Super+Enter` | Terminal (kitty) |
-| `Super+Space` | App launcher (rofi; `Esc` or `Super+Space` closes) |
+| `Super+Space` | Launcher (rofi; `Esc` or `Super+Space` closes). Modes, switch with `Ctrl+Tab` or the buttons: Apps, Calc (type `2560*0.48`, Enter shows the result, Enter again copies it), Files (search your home folder, Enter opens), Windows, Commands |
 | ``Super+` `` | Scratchpad terminal: drops down over everything, same key hides it |
 | `Super+P` | Project picker: `Enter` VS Code + terminal in that repo, `Alt+1` terminal only, `Alt+2` VS Code only |
 | `Super+E` | Files (Nautilus) |
@@ -122,7 +124,7 @@ Log out, click the gear icon, choose **Hyprland**.
 | Chevron on Bluetooth | Paired devices with battery level: click to connect / disconnect, hover to forget; search to pair new ones |
 | Power Mode tile or its chevron | Performance / Balanced / Power Saver |
 | Tall sliders | Brightness and volume: drag or scroll; click the speaker icon to mute |
-| Sound button under the sliders | Output device, microphone level and input device |
+| Sound button under the sliders | Output device, per-app volume (click an app's icon to mute just it), microphone level and input device |
 | "… Settings" at the bottom of a dropdown | Opens that page of GNOME Settings |
 | Header | Greeting, battery ring around your picture (green badge when charging), charge and time left; click the line for Power settings |
 | Header buttons | Screenshot UI, GNOME Settings, lock, power menu (asks before restart, log out, shut down) |
@@ -171,9 +173,18 @@ In the screenshot UI nothing is taken when you let go of the mouse; press the ca
 | `S` / `C` / `W` | Selection / Screen / Window mode |
 | Click, `Tab` or arrows (Window mode) | Pick a window |
 | `P` or pointer button | Include the mouse pointer |
+| `T` or text button | Copy the text in the area instead of an image (OCR, needs tesseract) |
 | `Esc` or ✕ | Close |
 
-Saved as `~/Pictures/Screenshots/Screenshot From <date> <time>.png`, copied to the clipboard; the notification offers Open, Edit (Satty) and Show in Files.
+Saved as `~/Pictures/Screenshots/Screenshot From <date> <time>.png`, copied to the clipboard; the notification offers Open, Edit (Satty), Copy text (OCR) and Show in Files.
+
+### Calendar (`Super+C`)
+
+| Action | Result |
+|---|---|
+| Click a day | Show its events |
+| `+ Add` | Type `14:30 Standup` or `2pm Gym`, `Enter` saves to that day, `Esc` cancels |
+| Hover an event, click `✕` | Delete it |
 
 ### Hardware keys
 
@@ -221,6 +232,18 @@ Volume up/down/mute, mic mute, brightness up/down, play/pause, next, previous. T
 | `Alt+C` | cd into a folder (fzf) |
 | `z name` | Jump to the best-matching folder you have visited (zoxide) |
 | `zi` | Pick a visited folder with fzf (zoxide) |
+
+### Neovim (`nvim`, rice config)
+
+| Key | Action |
+|---|---|
+| `Space e` | File tree |
+| `gd` | Go to definition |
+| `Space r` / `Space a` / `Space f` | Rename / code action / format |
+| `Space d` | Show the diagnostic under the cursor |
+| `Tab` / `Shift+Tab`, `Enter` | Move through completions, accept |
+
+Language servers (Lua, QML, Bash) start only when installed (see Install). The colour scheme follows `Super+T`.
 
 A command that runs over 10 s sends a notification when it finishes, if kitty is not focused.
 
