@@ -3,6 +3,20 @@
 
 local H = os.getenv("HOME") .. "/.config/hypr"
 
+-- colour scheme (scripts/theme.sh writes the name; palettes in themes/<name>.colors)
+local T = {}
+do
+    local f = io.open(os.getenv("HOME") .. "/.local/state/rice/theme")
+    local name = f and f:read("l") or "catppuccin"
+    if f then f:close() end
+    local g = io.open(H .. "/themes/" .. name .. ".colors") or io.open(H .. "/themes/catppuccin.colors")
+    for line in g:lines() do
+        local k, v = line:match("^(%w+)%s*=%s*#(%x+)")
+        if k then T[k] = v end
+    end
+    g:close()
+end
+
 -- scale 1 matches your GNOME setup (GNOME enlarges text 1.25x, and GTK apps here pick that up too).
 -- Auto picked 1.5 on this screen, which made everything, the cursor included, oversized. Try 1.25 if 1 feels small.
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
@@ -81,8 +95,8 @@ hl.config({
         gaps_out    = 16,
         border_size = 2,
         col = {
-            active_border   = { colors = { "rgba(cba6f7ff)", "rgba(74c7ecff)" }, angle = 45 },
-            inactive_border = "rgba(cba6f740)",
+            active_border   = { colors = { "rgba(" .. T.accent .. "ff)", "rgba(" .. T.accent2 .. "ff)" }, angle = 45 },
+            inactive_border = "rgba(" .. T.accent .. "40)",
         },
         resize_on_border = true,
         layout = "dwindle",
@@ -108,7 +122,7 @@ hl.config({
             enabled      = true,
             range        = 14,
             render_power = 3,
-            color          = "rgba(cba6f755)",
+            color          = "rgba(" .. T.accent .. "55)",
             color_inactive = "rgba(00000000)",
         },
 
@@ -204,6 +218,7 @@ hl.bind(mod .. " + A",      hl.dsp.exec_cmd(ipc .. "toggle quick"))
 hl.bind(mod .. " + C",      hl.dsp.exec_cmd(ipc .. "toggle calendar"))
 hl.bind(mod .. " + Q",      hl.dsp.window.close())
 hl.bind(mod .. " + E",      hl.dsp.exec_cmd("nautilus"))
+hl.bind(mod .. " + T",      hl.dsp.exec_cmd(ipc .. "toggle themes"))     -- colour scheme + wallpaper picker
 hl.bind(mod .. " + V",      hl.dsp.exec_cmd(ipc .. "toggle clipboard"))  -- clipboard history (needs cliphist)
 hl.bind(mod .. " + SHIFT + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mod .. " + F",      hl.dsp.window.fullscreen())

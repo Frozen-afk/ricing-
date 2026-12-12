@@ -54,3 +54,6 @@ fi
 systemctl --user set-environment XDG_DESKTOP_PORTAL_DIR="$H/xdg-portal/portals"
 systemctl --user restart xdg-desktop-portal
 systemctl --user unset-environment XDG_DESKTOP_PORTAL_DIR
+
+# Colour scheme: write kitty / rofi / hyprlock colour files for the saved theme (scripts/theme.sh).
+"$H/scripts/theme.sh" || true

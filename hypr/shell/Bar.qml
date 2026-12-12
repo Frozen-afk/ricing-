@@ -274,6 +274,10 @@ PanelWindow {
         ClipCard { Layout.preferredWidth: Theme.fs(480) }
     }
     Popup {
+        bar: bar; name: "themes"; side: "center"
+        ThemeCard {}
+    }
+    Popup {
         bar: bar; name: "notifs"; side: "right"
         NotifCard { Layout.preferredWidth: Theme.fs(340) }
     }

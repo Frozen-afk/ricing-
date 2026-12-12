@@ -83,6 +83,7 @@ Log out, click the gear icon, choose **Hyprland**.
 | `Super+P` | Project picker: `Enter` VS Code + terminal in that repo, `Alt+1` terminal only, `Alt+2` VS Code only |
 | `Super+E` | Files (Nautilus) |
 | `Super+M` | Show / hide the background audio player |
+| `Super+T` | Colour scheme picker (Catppuccin Mocha, Rosé Pine Moon, Tokyo Night Storm, Kanagawa Dragon, Everforest): click a card |
 | `Super+V` | Clipboard history (needs cliphist), see below |
 | `Super+D` | System monitor (OS and temperatures, CPU / memory / graphics / disk rings with live graphs, per-core load, network, busiest apps) + media |
 | `Super+C` | Calendar + weather |
@@ -221,6 +222,9 @@ Volume up/down/mute, mic mute, brightness up/down, play/pause, next, previous. T
 A command that runs over 10 s sends a notification when it finishes, if kitty is not focused.
 
 ## Notes
+
+- **Colour schemes**: `Super+T`, or `~/.config/hypr/scripts/theme.sh <name>` (catppuccin, rosepine, tokyonight, kanagawa, everforest). Switching changes the bar and popups, wallpaper, window borders, kitty, rofi and the lock screen at once; the choice is saved in `~/.local/state/rice/theme`. Palettes are in `hypr/themes/<name>.colors`: copy one to add your own scheme. Light mode (Dark Style off) uses Catppuccin Latte for every scheme.
+- **Wallpapers**: one per scheme in `hypr/wallpapers/`, drawn by `make-themes.py` (`python3 make-themes.py [name]`). To use your own (for example from Gemini), drop the image in `hypr/wallpapers/` and set `wallpaper = <file>` in that scheme's `.colors` file.
 
 - Clipboard history keeps text and images (newest 200) through cliphist, which is started by the shell. Image thumbnails are cached in `~/.cache/rice-clip`; pins live in `~/.local/share/rice-clip`. Password managers that mark copies as sensitive are not saved.
 

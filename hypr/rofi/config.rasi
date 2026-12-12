@@ -1,4 +1,4 @@
-/* Spotlight-style launcher: centered, frosted, Catppuccin Mocha. */
+/* Spotlight-style launcher: centered, frosted. Colours come from colors.rasi (scripts/theme.sh). */
 @import "gnome.rasi"   /* GNOME UI font and text size, written at login */
 configuration {
     modes: "drun,run,window";
@@ -11,8 +11,6 @@ configuration {
     kb-cancel: "Escape,Super+space";
 }
 * {
-    bg: #1e1e2ee0; card: #31324499; fg: #cdd6f4; muted: #a6adc8; faint: #6c7086;
-    mauve: #cba6f7; sapphire: #74c7ec; border: #cba6f740;
     background-color: transparent; text-color: @fg;
 }
 window {
@@ -30,10 +28,9 @@ listview { border: 0; lines: 7; columns: 1; spacing: 4px; fixed-height: false; s
 element { padding: 10px 12px; spacing: 12px; border-radius: 10px; }
 element normal.normal, element alternate.normal { background-color: transparent; text-color: @fg; }
 element normal.active, element alternate.active { background-color: transparent; text-color: @sapphire; }
-element selected.active { background-image: linear-gradient(to right, #cba6f7, #74c7ec); text-color: #1e1e2e; }
-element selected.normal { background-image: linear-gradient(to right, #cba6f7, #74c7ec); text-color: #1e1e2e; }
 element-icon { size: 26px; }
-element-text { vertical-align: 0.5; text-color: inherit; highlight: bold #f5c2e7; }
+element-text { vertical-align: 0.5; text-color: inherit; }
 mode-switcher { spacing: 8px; }
 button { padding: 6px; border-radius: 999px; background-color: @card; text-color: @muted; }
-button selected { background-color: @mauve; text-color: #1e1e2e; }
+button selected { background-color: @mauve; text-color: @ink; }
+@import "colors.rasi"

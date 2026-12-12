@@ -3,28 +3,64 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Catppuccin: Mocha when GNOME's Dark Style is on, Latte when it is off.
+// Dark colours come from the chosen scheme (themes/<name>.colors, picked with Super+T / scripts/theme.sh);
+// light mode (GNOME Dark Style off) is Catppuccin Latte for every scheme.
+// "mauve" and "sapphire" are the scheme's two accent colours (the names stay for the existing code).
 Singleton {
     id: th
     property bool dark: true
     function pick(d, l) { return dark ? d : l }
     function alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
 
-    readonly property color base:     pick("#1e1e2e", "#eff1f5")
-    readonly property color mantle:   pick("#181825", "#e6e9ef")
-    readonly property color surface:  pick("#313244", "#ccd0da")
-    readonly property color overlay:  pick("#45475a", "#bcc0cc")
-    readonly property color text:     pick("#cdd6f4", "#4c4f69")
-    readonly property color muted:    pick("#a6adc8", "#6c6f85")
-    readonly property color faint:    pick("#6c7086", "#9ca0b0")
-    readonly property color mauve:    pick("#cba6f7", "#8839ef")
-    readonly property color sapphire: pick("#74c7ec", "#209fb5")
-    readonly property color green:    pick("#a6e3a1", "#40a02b")
-    readonly property color pink:     pick("#f5c2e7", "#ea76cb")
-    readonly property color teal:     pick("#94e2d5", "#179299")
-    readonly property color yellow:   pick("#f9e2af", "#df8e1d")
-    readonly property color red:      pick("#f38ba8", "#d20f39")
-    readonly property color peach:    pick("#fab387", "#fe640b")
+    // every scheme: [{ name, label, wallpaper, pal: { key: "#hex" } }], read once from themes/
+    property var themes: []
+    property string current: "catppuccin"
+    readonly property var scheme: themes.find(t => t.name === current) ?? themes.find(t => t.name === "catppuccin") ?? { pal: {}, wallpaper: "night.png" }
+    readonly property string wallpaper: Quickshell.shellDir + "/../wallpapers/" + (scheme.wallpaper || "night.png")
+    function c(key, light) { return dark ? (scheme.pal[key] ?? "#888888") : light }
+    function apply(name) { Quickshell.execDetached([Quickshell.shellDir + "/../scripts/theme.sh", name]) }
+
+    Process {
+        running: true
+        command: ["sh", "-c", "cd \"$0\" && for f in *.colors; do echo \"@@${f%.colors}\"; cat \"$f\"; done", Quickshell.shellDir + "/../themes"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const out = []
+                for (const line of text.split("\n")) {
+                    if (line.startsWith("@@")) { out.push({ name: line.slice(2), label: line.slice(2), wallpaper: "", pal: {} }); continue }
+                    const m = line.match(/^\s*(\w+)\s*=\s*(.+?)\s*$/)
+                    if (!m || !out.length) continue
+                    const t = out[out.length - 1]
+                    if (m[1] === "label" || m[1] === "wallpaper") t[m[1]] = m[2]; else t.pal[m[1]] = m[2]
+                }
+                const order = ["catppuccin", "rosepine", "tokyonight", "kanagawa", "everforest"]
+                out.sort((a, b) => (order.indexOf(a.name) + 1 || 99) - (order.indexOf(b.name) + 1 || 99))
+                th.themes = out
+            }
+        }
+    }
+    FileView {
+        path: Quickshell.env("HOME") + "/.local/state/rice/theme"
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: th.current = text().trim() || "catppuccin"
+    }
+
+    readonly property color base:     c("base", "#eff1f5")
+    readonly property color mantle:   c("mantle", "#e6e9ef")
+    readonly property color surface:  c("surface", "#ccd0da")
+    readonly property color overlay:  c("overlay", "#bcc0cc")
+    readonly property color text:     c("text", "#4c4f69")
+    readonly property color muted:    c("muted", "#6c6f85")
+    readonly property color faint:    c("faint", "#9ca0b0")
+    readonly property color mauve:    c("accent", "#8839ef")
+    readonly property color sapphire: c("accent2", "#209fb5")
+    readonly property color green:    c("green", "#40a02b")
+    readonly property color pink:     c("pink", "#ea76cb")
+    readonly property color teal:     c("teal", "#179299")
+    readonly property color yellow:   c("yellow", "#df8e1d")
+    readonly property color red:      c("red", "#d20f39")
+    readonly property color peach:    c("peach", "#fe640b")
 
     readonly property color panel:  alpha(base, pick(0.72, 0.78))
     readonly property color card:   alpha(surface, 0.55)

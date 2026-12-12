@@ -13,7 +13,7 @@ PanelWindow {
 
     Image {
         anchors.fill: parent
-        source: Quickshell.shellDir + "/../wallpapers/night.png"
+        source: Theme.wallpaper
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         smooth: true

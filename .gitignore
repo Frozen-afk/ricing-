@@ -1,1 +1,4 @@
 *.bak*
+hypr/kitty/dark-theme.auto.conf
+hypr/rofi/colors.rasi
+hypr/hyprlock-theme.conf
