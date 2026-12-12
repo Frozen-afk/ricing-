@@ -1,38 +1,40 @@
-# Starship prompt for the rice (Catppuccin Mocha). Used only from the rice kitty bashrc.
+# Starship prompt for the rice. Used only from the rice kitty bashrc.
+# scripts/theme.sh copies this to starship.toml and appends the current scheme as [palettes.rice].
+palette = "rice"
 add_newline = true
 format = "$directory$git_branch$git_status$python$nodejs$rust$golang$java$c$cmd_duration$line_break$character"
 
 [directory]
-style = "bold #cba6f7"
+style = "bold accent"
 truncation_length = 3
 truncate_to_repo = true
 
 [git_branch]
 symbol = " "
-style = "#74c7ec"
+style = "accent2"
 format = "[$symbol$branch]($style) "
 
 [git_status]
-style = "#f9e2af"
+style = "yellow"
 format = '([$all_status$ahead_behind]($style) )'
 
 [cmd_duration]
 min_time = 2000
-style = "#6c7086"
+style = "faint"
 format = "[took $duration]($style) "
 
 [character]
-success_symbol = "[❯](bold #cba6f7)"
-error_symbol = "[❯](bold #f38ba8)"
+success_symbol = "[❯](bold accent)"
+error_symbol = "[❯](bold red)"
 
 [python]
-style = "#f9e2af"
+style = "yellow"
 format = '[$symbol$version( \($virtualenv\))]($style) '
 [nodejs]
-style = "#a6e3a1"
+style = "green"
 format = "[$symbol$version]($style) "
 [rust]
-style = "#fab387"
+style = "peach"
 format = "[$symbol$version]($style) "
 [golang]
 format = "[$symbol$version]($style) "

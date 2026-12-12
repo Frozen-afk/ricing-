@@ -30,20 +30,14 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
-  {
-    "catppuccin/nvim",
-    name = "catppuccin",
-    priority = 1000,
-    opts = {
-      flavour = "mocha",
-      transparent_background = true,
-      integrations = { neotree = true, gitsigns = true, which_key = true, treesitter = true },
-    },
-    config = function(_, opts)
-      require("catppuccin").setup(opts)
-      vim.cmd.colorscheme("catppuccin")
-    end,
-  },
+  -- colour scheme follows the rice (Super+T writes ~/.local/state/rice/theme)
+  { "catppuccin/nvim", name = "catppuccin", lazy = true,
+    opts = { flavour = "mocha", transparent_background = true,
+             integrations = { neotree = true, gitsigns = true, which_key = true, treesitter = true } } },
+  { "rose-pine/neovim", name = "rose-pine", lazy = true, opts = { variant = "moon", styles = { transparency = true } } },
+  { "folke/tokyonight.nvim", lazy = true, opts = { style = "storm", transparent = true } },
+  { "rebelot/kanagawa.nvim", lazy = true, opts = { theme = "dragon", background = { dark = "dragon" }, transparent = true } },
+  { "sainnhe/everforest", lazy = true },
   {
     "nvim-neo-tree/neo-tree.nvim",
     branch = "v3.x",
@@ -55,7 +49,7 @@ require("lazy").setup({
     "nvim-lualine/lualine.nvim",
     opts = {
       options = {
-        theme = "catppuccin",
+        theme = "auto",
         globalstatus = true,
         section_separators = { left = "", right = "" },
         component_separators = "",
@@ -83,7 +77,17 @@ require("lazy").setup({
       highlight = { enable = true },
     },
   },
-}, { install = { colorscheme = { "catppuccin" } }, ui = { border = "rounded" } })
+}, { install = { colorscheme = { "habamax" } }, ui = { border = "rounded" } })
+
+do
+  local f = io.open(vim.fn.expand("~/.local/state/rice/theme"))
+  local name = f and f:read("l") or "catppuccin"
+  if f then f:close() end
+  if name == "everforest" then vim.g.everforest_transparent_background = 1 end
+  local scheme = ({ catppuccin = "catppuccin", rosepine = "rose-pine", tokyonight = "tokyonight-storm",
+                    kanagawa = "kanagawa-dragon", everforest = "everforest" })[name] or "catppuccin"
+  if not pcall(vim.cmd.colorscheme, scheme) then pcall(vim.cmd.colorscheme, "catppuccin") end
+end
 
 local map = vim.keymap.set
 map("n", "<leader>w", "<cmd>w<cr>", { desc = "Save" })

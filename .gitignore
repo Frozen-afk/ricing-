@@ -2,3 +2,5 @@
 hypr/kitty/dark-theme.auto.conf
 hypr/rofi/colors.rasi
 hypr/hyprlock-theme.conf
+hypr/starship.toml
+hypr/kitty/fzf-colors

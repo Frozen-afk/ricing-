@@ -51,6 +51,11 @@ cat > "$H/hyprlock-theme.conf" <<L
 \$faint = ${c[faint]}
 L
 
+# starship prompt (palette appended to the base config) and fzf colours (read by kitty/bashrc)
+{ cat "$H/starship.base.toml"; printf '\n[palettes.rice]\n'
+  for k in accent accent2 yellow faint red green peach teal; do echo "$k = \"${c[$k]}\""; done; } > "$H/starship.toml"
+echo "bg+:${c[surface]},spinner:${c[accent2]},hl:${c[red]},fg:${c[text]},header:${c[red]},info:${c[accent]},pointer:${c[accent2]},marker:${c[pink]},fg+:${c[text]},prompt:${c[accent]},hl+:${c[red]},border:${c[overlay]}" > "$H/kitty/fzf-colors"
+
 # live reload when switching (not on the login re-apply)
 if [ -n "$1" ]; then
     hyprctl reload >/dev/null 2>&1 || true
