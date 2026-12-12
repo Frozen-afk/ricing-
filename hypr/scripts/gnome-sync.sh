@@ -36,3 +36,13 @@ cat > "$H/gnome.conf" <<CONF
 CONF
 
 hyprctl setcursor "$cursor" "$csize" >/dev/null 2>&1 || true
+
+# File open/save dialogs come from xdg-desktop-portal-gtk (GTK3), which ignores GNOME's dark style
+# and shows white. Restart it with Adwaita's dark variant when GNOME is set to dark. The variable is
+# set only for that one service and removed again; the service is stopped at logout (hyprland.lua),
+# so GNOME's own session starts it fresh.
+if [ "$(gsettings get org.gnome.desktop.interface color-scheme)" = "'prefer-dark'" ]; then
+    systemctl --user set-environment GTK_THEME=Adwaita:dark
+    systemctl --user restart xdg-desktop-portal-gtk
+    systemctl --user unset-environment GTK_THEME
+fi
