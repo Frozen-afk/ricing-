@@ -132,6 +132,7 @@ hl.config({
         force_default_wallpaper = 0,
         disable_hyprland_logo   = true,
         disable_splash_rendering = true,
+        allow_session_lock_restore = true,   -- a crashed/killed lock screen can be started again instead of a dead red screen
     },
 
     input = {
@@ -208,6 +209,10 @@ hl.bind(mod .. " + SHIFT + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mod .. " + F",      hl.dsp.window.fullscreen())
 hl.bind(mod .. " + J",      hl.dsp.layout("togglesplit"))
 hl.bind(mod .. " + L",      hl.dsp.exec_cmd("pidof hyprlock || hyprlock -c " .. H .. "/hyprlock.conf"))
+-- Opening the lid: make sure the screen is on, then show the lock screen if it is not up yet.
+-- (Locking on lid *close* raced with suspend and could leave a black screen; hypridle, when installed,
+-- locks properly before every suspend and waits for the lock screen to draw.)
+hl.bind("switch:off:Lid Switch", hl.dsp.exec_cmd("hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'; pidof hyprlock || hyprlock -c " .. H .. "/hyprlock.conf"), { locked = true })
 hl.bind(mod .. " + SHIFT + E", hl.dsp.exec_cmd(ipc .. "toggle session"))  -- lock / suspend / log out / restart / shut down
 hl.bind(mod .. " + GRAVE",  hl.dsp.workspace.toggle_special("term"))  -- scratchpad terminal (Super+`)
 hl.bind(mod .. " + M",      hl.dsp.workspace.toggle_special("music"))  -- show / hide the background audio player

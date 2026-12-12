@@ -89,6 +89,8 @@ Log out, click the gear icon, choose **Hyprland**.
 | `Super+N` | Notifications |
 | `Super+A` | Quick settings (Wi-Fi, Bluetooth, DND, caffeine, dark style, power, GPU mode, power menu) |
 | `Super+L` | Lock screen |
+| Open the lid | Screen on + lock screen (with hypridle installed it locks before every suspend instead) |
+| Black lock screen | `Ctrl+Alt+F3`, log in, run `pkill -USR1 hyprlock` (unlocks), then `Ctrl+Alt+F2` back |
 | `Super+Shift+E` | Session screen: lock, suspend, log out, restart, shut down, restart to Windows / firmware |
 
 ### Windows and workspaces
