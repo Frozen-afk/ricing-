@@ -48,7 +48,6 @@ cat > "$H/hyprlock-theme.conf" <<L
 \$inner = rgba(${c[base]#\#}bb)
 \$green = rgba(${c[green]#\#}ff)
 \$red = rgba(${c[red]#\#}ff)
-\$faint = ${c[faint]}
 L
 
 # starship prompt (palette appended to the base config) and fzf colours (read by kitty/bashrc)
