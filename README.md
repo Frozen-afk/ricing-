@@ -114,12 +114,14 @@ Log out, click the gear icon, choose **Hyprland**.
 | Tile | Turn Wi-Fi / Bluetooth / Do Not Disturb / Caffeine / Dark Style on or off |
 | Chevron on Wi-Fi | Nearby networks: click to connect (password asked inline), hover to disconnect or forget, refresh to rescan |
 | Chevron on Bluetooth | Paired devices with battery level: click to connect / disconnect, hover to forget; search to pair new ones |
-| Chevron on Power Mode | Performance / Balanced / Power Saver |
-| Chevron next to volume | Output device, microphone level and input device |
+| Power Mode tile or its chevron | Performance / Balanced / Power Saver |
+| Tall sliders | Brightness and volume: drag or scroll; click the speaker icon to mute |
+| Sound button under the sliders | Output device, microphone level and input device |
 | "… Settings" at the bottom of a dropdown | Opens that page of GNOME Settings |
-| Battery chip | Charge and time left; opens Power settings |
-| Camera / gear (bottom right) | Screenshot UI / GNOME Settings |
-| Lock / power (top right) | Lock / power menu (asks before restart, log out, shut down) |
+| Header | Greeting, battery ring around your picture (green badge when charging), charge and time left; click the line for Power settings |
+| Header buttons | Screenshot UI, GNOME Settings, lock, power menu (asks before restart, log out, shut down) |
+| Now playing strip | Local players only: previous / play-pause / next |
+| Graphics | Integrated / Hybrid / NVIDIA (envycontrol, restart to apply) |
 
 ### Clipboard (`Super+V`)
 

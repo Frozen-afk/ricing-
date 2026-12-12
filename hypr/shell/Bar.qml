@@ -279,6 +279,6 @@ PanelWindow {
     }
     Popup {
         bar: bar; name: "quick"; side: "right"
-        QuickCard { Layout.preferredWidth: Theme.fs(430) }
+        QuickCard { Layout.preferredWidth: Theme.fs(560) }
     }
 }

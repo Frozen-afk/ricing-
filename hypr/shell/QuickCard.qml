@@ -1,19 +1,27 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
+import Quickshell.Widgets
 import Quickshell.Bluetooth
+import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 
-// Quick settings: toggles, GPU mode, sliders, power row with a reboot menu.
-Card {
+// Quick settings, control-centre style: hero header (greeting, battery ring around the avatar),
+// glowing split-pill toggles beside tall brightness / volume sliders, dropdowns (Wi-Fi, Bluetooth,
+// power mode, sound) with links to GNOME Settings, a now-playing strip and an animated GPU selector.
+Item {
     id: card
-    implicitHeight: col.implicitHeight + Theme.pad * 2
+    implicitHeight: col.implicitHeight
 
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property var btDev: Bluetooth.devices.values.find(d => d.connected) ?? null
+    readonly property var bat: UPower.displayDevice
+    readonly property bool hasBat: bat?.isLaptopBattery ?? false
+    readonly property bool charging: bat?.state === UPowerDeviceState.Charging || bat?.state === UPowerDeviceState.FullyCharged
     property real brightness: 0
 
     // GPU mode (envycontrol, same tool as the GPU Profile Selector extension)
@@ -23,12 +31,24 @@ Card {
 
     property bool rebootMenu: false
     property string menu: ""          // open dropdown: wifi | bt | power | sound
-    onVisibleChanged: if (!visible) menu = ""
+    onVisibleChanged: if (!visible) { menu = ""; rebootMenu = false }
     function openMenu(m) { menu = menu === m ? "" : m }
 
+    // local media player (not browsers), like the media card
+    readonly property var player: Mpris.players.values.filter(p =>
+        !/brave|chrom|firefox|edge|opera|vivaldi|zen|librewolf|epiphany|playerctld/i.test((p.desktopEntry || "") + " " + (p.identity || "") + " " + (p.dbusName || "")))
+        .sort((a, b) => b.isPlaying - a.isPlaying)[0] ?? null
+
     PwObjectTracker { objects: [card.sink] }
+    SystemClock { id: clock; precision: SystemClock.Minutes }
 
     function run(cmd) { Quickshell.execDetached(["sh", "-c", cmd]) }
+    function batText() {
+        if (!hasBat) return ""
+        const secs = charging ? (bat.timeToFull ?? 0) : (bat.timeToEmpty ?? 0)
+        const t = secs > 0 ? " · " + Math.floor(secs / 3600) + "h " + Math.floor(secs % 3600 / 60) + "m " + (charging ? "to full" : "left") : ""
+        return Math.round(bat.percentage * 100) + "%" + (charging ? " charging" : "") + t
+    }
 
     Process {
         command: ["brightnessctl", "-m"]
@@ -62,38 +82,77 @@ Card {
         signal clicked()
         implicitWidth: Theme.fs(38); implicitHeight: implicitWidth
         radius: width / 2
-        color: active ? Theme.alpha(tint, 0.18) : rbMa.containsMouse ? Theme.hover : Theme.subtle
-        border.width: 1; border.color: active ? tint : Theme.border
+        color: active ? Theme.alpha(tint, 0.25) : rbMa.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(1, 1, 1, 0.07)
+        border.width: 1; border.color: active ? tint : Qt.rgba(1, 1, 1, 0.12)
         Ico { anchors.centerIn: parent; text: parent.glyph; color: parent.tint; font.pixelSize: Theme.fs(17) }
         MouseArea { id: rbMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
     }
 
     ColumnLayout {
         id: col
-        anchors { fill: parent; margins: Theme.pad }
-        spacing: 12
+        anchors { left: parent.left; right: parent.right; top: parent.top }
+        spacing: Theme.fs(12)
 
-        // ---------------- header
-        RowLayout {
+        // ---------------- hero header
+        ClippingRectangle {
             Layout.fillWidth: true
-            spacing: Theme.fs(10)
-            Rectangle {
-                implicitWidth: Theme.fs(42); implicitHeight: implicitWidth; radius: width / 2
-                gradient: Gradient { GradientStop { position: 0; color: Theme.mauve } GradientStop { position: 1; color: Theme.sapphire } }
-                Rectangle {
-                    anchors.fill: parent; anchors.margins: 2; radius: width / 2; color: Theme.surface; clip: true
-                    Image { anchors.fill: parent; source: "file:///var/lib/AccountsService/icons/" + Quickshell.env("USER")
-                            fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(96, 96); layer.enabled: true }
+            implicitHeight: hero.implicitHeight + Theme.fs(36)
+            radius: Theme.fs(22)
+            color: Theme.alpha(Theme.surface, 0.5)
+            border.width: 1; border.color: Theme.border
+            // soft colour blobs behind the glass
+            Rectangle { x: -width * 0.25; y: -height * 0.6; width: parent.width * 0.7; height: width; radius: width / 2; color: Theme.mauve; opacity: 0.35
+                        layer.enabled: true; layer.effect: MultiEffect { blurEnabled: true; blur: 1; blurMax: 64 } }
+            Rectangle { x: parent.width * 0.55; y: parent.height * 0.1; width: parent.width * 0.6; height: width; radius: width / 2; color: Theme.sapphire; opacity: 0.28
+                        layer.enabled: true; layer.effect: MultiEffect { blurEnabled: true; blur: 1; blurMax: 64 } }
+
+            RowLayout {
+                id: hero
+                anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: Theme.fs(18) }
+                spacing: Theme.fs(14)
+                // avatar inside a battery ring
+                Item {
+                    implicitWidth: Theme.fs(68); implicitHeight: implicitWidth
+                    Ring { anchors.fill: parent; thickness: Theme.fs(4); value: card.hasBat ? card.bat.percentage * 100 : 100
+                           from: card.hasBat && card.bat.percentage < 0.2 && !card.charging ? Theme.red : Theme.mauve
+                           to: card.hasBat && card.bat.percentage < 0.2 && !card.charging ? Theme.peach : Theme.sapphire }
+                    ClippingRectangle {
+                        anchors.fill: parent; anchors.margins: Theme.fs(8); radius: width / 2; color: Theme.surface
+                        Image { anchors.fill: parent; source: "file:///var/lib/AccountsService/icons/" + Quickshell.env("USER")
+                                fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(128, 128) }
+                    }
+                    Rectangle {
+                        visible: card.charging
+                        anchors { right: parent.right; bottom: parent.bottom }
+                        width: Theme.fs(22); height: width; radius: width / 2; color: Theme.green
+                        border.width: 2; border.color: Theme.base
+                        Ico { anchors.centerIn: parent; text: Theme.icon.charging; color: Theme.base; font.pixelSize: Theme.fs(12) }
+                    }
                 }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 1
+                    Label {
+                        readonly property int h: clock.date.getHours()
+                        text: (h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening") + ","
+                        color: Theme.muted; font.pixelSize: Theme.fs(12)
+                    }
+                    Label { text: card.userName; font.pixelSize: Theme.fs(20); font.weight: Font.Bold; Layout.fillWidth: true }
+                    Label {
+                        text: [card.batText(), "up " + Sys.uptimeText()].filter(s => s).join("  ·  ")
+                        color: Theme.muted; font.pixelSize: Theme.fs(11); Layout.fillWidth: true
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Sys.openSettings("power") }
+                    }
+                }
+                GridLayout {
+                    columns: 2; rowSpacing: 6; columnSpacing: 6
+                    RoundBtn { glyph: "\u{f0d5d}"; onClicked: { Sys.panel = ""; shotDelay.start() } }
+                    RoundBtn { glyph: "\u{f08bb}"; onClicked: Sys.openSettings("") }
+                    RoundBtn { glyph: Theme.icon.lock; onClicked: { Sys.panel = ""; card.run("pidof hyprlock || hyprlock -c ~/.config/hypr/hyprlock.conf") } }
+                    RoundBtn { glyph: Theme.icon.power; tint: Theme.red; active: card.rebootMenu; onClicked: { card.rebootMenu = !card.rebootMenu; card.menu = "" } }
+                }
+                Timer { id: shotDelay; interval: 250; onTriggered: Shot.open() }
             }
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 0
-                Label { text: card.userName; font.pixelSize: Theme.fs(15); font.weight: Font.DemiBold; Layout.fillWidth: true }
-                Label { text: "Up " + Sys.uptimeText(); color: Theme.muted; font.pixelSize: Theme.fs(12) }
-            }
-            RoundBtn { glyph: Theme.icon.lock; onClicked: { Sys.panel = ""; card.run("pidof hyprlock || hyprlock -c ~/.config/hypr/hyprlock.conf") } }
-            RoundBtn { glyph: Theme.icon.power; tint: Theme.red; active: card.rebootMenu; onClicked: card.rebootMenu = !card.rebootMenu }
         }
 
         // ---------------- power dropdown
@@ -160,62 +219,110 @@ Card {
             }
         }
 
-        GridLayout {
+        // ---------------- toggles + tall sliders
+        RowLayout {
             Layout.fillWidth: true
-            columns: 3; rowSpacing: 8; columnSpacing: 8
+            spacing: Theme.fs(12)
 
-            Toggle {
+            GridLayout {
+                id: grid
                 Layout.fillWidth: true
-                icon: Sys.s.wifi ? Theme.icon.wifi : Theme.icon.wifiOff
-                title: "Wi-Fi"
-                sub: Sys.s.wifi ? (Sys.s.ssid || "Not connected") : "Off"
-                on: Sys.s.wifi
-                menu: true; menuOpen: card.menu === "wifi"; onMenuClicked: card.openMenu("wifi")
-                onClicked: card.run("nmcli radio wifi " + (Sys.s.wifi ? "off" : "on"))
+                Layout.alignment: Qt.AlignTop
+                columns: 2; rowSpacing: Theme.fs(10); columnSpacing: Theme.fs(10)
+
+                Toggle {
+                    Layout.fillWidth: true; Layout.preferredWidth: 1
+                    icon: Sys.s.wifi ? Theme.icon.wifi : Theme.icon.wifiOff
+                    title: "Wi-Fi"
+                    sub: Sys.s.wifi ? (Sys.s.ssid || "Not connected") : "Off"
+                    on: Sys.s.wifi
+                    menu: true; menuOpen: card.menu === "wifi"; onMenuClicked: card.openMenu("wifi")
+                    onClicked: card.run("nmcli radio wifi " + (Sys.s.wifi ? "off" : "on"))
+                }
+                Toggle {
+                    Layout.fillWidth: true; Layout.preferredWidth: 1
+                    usable: card.adapter !== null
+                    icon: card.adapter?.enabled ? Theme.icon.bt : Theme.icon.btOff
+                    title: "Bluetooth"
+                    sub: !card.adapter ? "No adapter" : !card.adapter.enabled ? "Off" : card.btDev ? card.btDev.name : "On"
+                    on: card.adapter?.enabled ?? false
+                    menu: true; menuOpen: card.menu === "bt"; onMenuClicked: card.openMenu("bt")
+                    onClicked: card.adapter.enabled = !card.adapter.enabled
+                }
+                Toggle {
+                    Layout.fillWidth: true; Layout.preferredWidth: 1
+                    usable: PowerProfiles.hasPerformanceProfile
+                    icon: PowerProfiles.profile === PowerProfile.Performance ? "\u{f14de}" : PowerProfiles.profile === PowerProfile.PowerSaver ? "\u{f032a}" : "\u{f05d1}"
+                    title: "Power Mode"
+                    sub: PowerProfiles.profile === PowerProfile.Performance ? "Performance" : PowerProfiles.profile === PowerProfile.PowerSaver ? "Power saver" : "Balanced"
+                    on: PowerProfiles.profile !== PowerProfile.Balanced
+                    menu: true; menuOpen: card.menu === "power"; onMenuClicked: card.openMenu("power")
+                    onClicked: card.openMenu("power")
+                }
+                Toggle {
+                    Layout.fillWidth: true; Layout.preferredWidth: 1
+                    icon: Notifs.dnd ? Theme.icon.dnd : Theme.icon.bell
+                    title: "Do Not Disturb"
+                    sub: Notifs.dnd ? "Silenced" : "Off"
+                    on: Notifs.dnd
+                    onClicked: Notifs.dnd = !Notifs.dnd
+                }
+                Toggle {
+                    Layout.fillWidth: true; Layout.preferredWidth: 1
+                    icon: Theme.icon.coffee
+                    title: "Caffeine"
+                    sub: Sys.caffeine ? "Staying awake" : "Off"
+                    on: Sys.caffeine
+                    onClicked: Sys.caffeine = !Sys.caffeine
+                }
+                Toggle {
+                    Layout.fillWidth: true; Layout.preferredWidth: 1
+                    icon: Theme.icon.darkMode
+                    title: "Dark Style"
+                    sub: Theme.dark ? "On" : "Off"
+                    on: Theme.dark
+                    onClicked: Theme.setDark(!Theme.dark)
+                }
             }
-            Toggle {
-                Layout.fillWidth: true
-                usable: card.adapter !== null
-                icon: card.adapter?.enabled ? Theme.icon.bt : Theme.icon.btOff
-                title: "Bluetooth"
-                sub: !card.adapter ? "No adapter" : !card.adapter.enabled ? "Off" : card.btDev ? card.btDev.name : "On"
-                on: card.adapter?.enabled ?? false
-                menu: true; menuOpen: card.menu === "bt"; onMenuClicked: card.openMenu("bt")
-                onClicked: card.adapter.enabled = !card.adapter.enabled
-            }
-            Toggle {
-                Layout.fillWidth: true
-                icon: Notifs.dnd ? Theme.icon.dnd : Theme.icon.bell
-                title: "Do Not Disturb"
-                sub: Notifs.dnd ? "Toasts hidden" : "Off"
-                on: Notifs.dnd
-                onClicked: Notifs.dnd = !Notifs.dnd
-            }
-            Toggle {
-                Layout.fillWidth: true
-                icon: Theme.icon.coffee
-                title: "Caffeine"
-                sub: Sys.caffeine ? "Staying awake" : "Off"
-                on: Sys.caffeine
-                onClicked: Sys.caffeine = !Sys.caffeine
-            }
-            Toggle {
-                Layout.fillWidth: true
-                icon: Theme.icon.darkMode
-                title: "Dark Style"
-                sub: Theme.dark ? "On" : "Off"
-                on: Theme.dark
-                onClicked: Theme.setDark(!Theme.dark)
-            }
-            Toggle {
-                Layout.fillWidth: true
-                usable: PowerProfiles.hasPerformanceProfile
-                icon: Theme.icon.perf
-                title: "Power Mode"
-                sub: PowerProfiles.profile === PowerProfile.Performance ? "Performance" : PowerProfiles.profile === PowerProfile.PowerSaver ? "Power saver" : "Balanced"
-                menu: true; menuOpen: card.menu === "power"; onMenuClicked: card.openMenu("power")
-                on: PowerProfiles.profile === PowerProfile.Performance
-                onClicked: PowerProfiles.profile = on ? PowerProfile.Balanced : PowerProfile.Performance
+
+            // brightness + volume, side by side, as tall as the toggle grid
+            ColumnLayout {
+                Layout.preferredHeight: grid.implicitHeight
+                Layout.preferredWidth: Theme.fs(64) * 2 + Theme.fs(10)
+                Layout.fillWidth: false
+                Layout.alignment: Qt.AlignTop
+                spacing: Theme.fs(8)
+                RowLayout {
+                    Layout.fillHeight: true
+                    spacing: Theme.fs(10)
+                    VSlide {
+                        Layout.fillHeight: true
+                        icon: Theme.icon.bright
+                        value: card.brightness
+                        onMoved: v => { card.brightness = Math.max(0.05, v); card.run("brightnessctl -q set " + Math.round(card.brightness * 100) + "%") }
+                    }
+                    VSlide {
+                        Layout.fillHeight: true
+                        icon: card.sink?.audio?.muted ? Theme.icon.volOff : Theme.icon.vol
+                        value: card.sink?.audio?.muted ? 0 : (card.sink?.audio?.volume ?? 0)
+                        onMoved: v => { if (card.sink?.audio) { card.sink.audio.muted = false; card.sink.audio.volume = v } }
+                        onIconClicked: if (card.sink?.audio) card.sink.audio.muted = !card.sink.audio.muted
+                    }
+                }
+                // sound devices dropdown
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: Theme.fs(30); radius: height / 2
+                    color: card.menu === "sound" ? Theme.alpha(Theme.mauve, 0.22) : sndMa.containsMouse ? Theme.hover : Theme.alpha(Theme.surface, 0.6)
+                    border.width: 1; border.color: card.menu === "sound" ? Theme.alpha(Theme.mauve, 0.6) : Theme.border
+                    Row {
+                        anchors.centerIn: parent; spacing: 4
+                        Label { text: "Sound"; font.pixelSize: Theme.fs(11); color: Theme.muted; anchors.verticalCenter: parent.verticalCenter }
+                        Ico { text: "\u{f0140}"; rotation: card.menu === "sound" ? 180 : 0; color: Theme.muted; font.pixelSize: Theme.fs(14); anchors.verticalCenter: parent.verticalCenter
+                              Behavior on rotation { NumberAnimation { duration: 150 } } }
+                    }
+                    MouseArea { id: sndMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: card.openMenu("sound") }
+                }
             }
         }
 
@@ -243,114 +350,98 @@ Card {
         }
 
         // ---------------- GPU mode
-        // GPU mode, sliders and footer step aside while a dropdown is open, so the popup stays on screen
+        SoundMenu { visible: card.menu === "sound" }
+
+        // ---------------- now playing (local players only)
+        Rectangle {
+            visible: card.player !== null && card.menu === ""
+            Layout.fillWidth: true
+            implicitHeight: Theme.fs(64)
+            radius: Theme.fs(20)
+            color: Theme.alpha(Theme.surface, 0.6)
+            border.width: 1; border.color: Theme.border
+            RowLayout {
+                anchors { fill: parent; leftMargin: 10; rightMargin: 12 }
+                spacing: Theme.fs(12)
+                ClippingRectangle {
+                    implicitWidth: Theme.fs(44); implicitHeight: implicitWidth; radius: Theme.fs(12)
+                    color: "transparent"
+                    Rectangle { anchors.fill: parent; gradient: Gradient { GradientStop { position: 0; color: Theme.mauve } GradientStop { position: 1; color: Theme.sapphire } } }
+                    Ico { anchors.centerIn: parent; text: Theme.icon.music; color: Theme.base; font.pixelSize: Theme.fs(20); visible: npArt.status !== Image.Ready }
+                    Image { id: npArt; anchors.fill: parent; source: card.player?.trackArtUrl ?? ""; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(96, 96) }
+                }
+                ColumnLayout {
+                    Layout.fillWidth: true; spacing: 0
+                    Label { text: card.player?.trackTitle || "Unknown title"; font.weight: Font.DemiBold; Layout.fillWidth: true }
+                    Label { text: card.player?.trackArtist || card.player?.identity || ""; color: Theme.muted; font.pixelSize: Theme.fs(11); Layout.fillWidth: true }
+                }
+                Repeater {
+                    model: [["prev", Theme.icon.prev], ["play", card.player?.isPlaying ? Theme.icon.pause : Theme.icon.play], ["next", Theme.icon.next]]
+                    Rectangle {
+                        required property var modelData
+                        readonly property bool main: modelData[0] === "play"
+                        implicitWidth: Theme.fs(main ? 38 : 30); implicitHeight: implicitWidth; radius: width / 2
+                        color: main ? "transparent" : npMa.containsMouse ? Theme.hover : "transparent"
+                        gradient: main ? npG : null
+                        Gradient { id: npG; orientation: Gradient.Horizontal; GradientStop { position: 0; color: Theme.mauve } GradientStop { position: 1; color: Theme.sapphire } }
+                        Ico { anchors.centerIn: parent; text: modelData[1]; color: main ? Theme.base : Theme.text; font.pixelSize: Theme.fs(main ? 18 : 16) }
+                        MouseArea { id: npMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                    onClicked: modelData[0] === "prev" ? card.player.previous() : modelData[0] === "next" ? card.player.next() : card.player.togglePlaying() }
+                    }
+                }
+            }
+        }
+
+        // ---------------- GPU mode: segmented selector with a sliding highlight
         ColumnLayout {
             visible: card.gpuMode !== "" && card.menu === ""
             Layout.fillWidth: true
             spacing: 6
             RowLayout {
                 Layout.fillWidth: true
-                Ico { text: Theme.icon.gpuSwitch; color: Theme.muted }
-                Label { text: "GPU mode"; color: Theme.muted; Layout.fillWidth: true }
+                Layout.leftMargin: 6; Layout.rightMargin: 6
+                Ico { text: Theme.icon.gpuSwitch; color: Theme.muted; font.pixelSize: Theme.fs(14) }
+                Label { text: "Graphics"; color: Theme.muted; font.pixelSize: Theme.fs(12); Layout.fillWidth: true }
                 Label {
                     visible: card.gpuBusy || card.gpuPending !== ""
-                    text: card.gpuBusy ? "Switching…" : "Reboot to apply"
+                    text: card.gpuBusy ? "Switching…" : "Restart to apply"
                     color: Theme.yellow; font.pixelSize: Theme.fs(12)
-                    MouseArea { anchors.fill: parent; enabled: !card.gpuBusy; cursorShape: Qt.PointingHandCursor; onClicked: card.run("systemctl reboot") }
+                    MouseArea { anchors.fill: parent; enabled: !card.gpuBusy; cursorShape: Qt.PointingHandCursor; onClicked: Power.show("reboot") }
                 }
             }
-            RowLayout {
+            Rectangle {
+                id: seg
                 Layout.fillWidth: true
-                spacing: 6
-                Repeater {
-                    model: [{ m: "integrated", t: "Integrated" }, { m: "hybrid", t: "Hybrid" }, { m: "nvidia", t: "NVIDIA" }]
-                    Rectangle {
-                        required property var modelData
-                        readonly property bool current: (card.gpuPending || card.gpuMode) === modelData.m
-                        Layout.fillWidth: true
-                        height: 34; radius: 17
-                        color: current ? "transparent" : Theme.subtle
-                        border.width: current ? 0 : 1; border.color: Theme.border
-                        gradient: current ? accentG : null
-                        Gradient { id: accentG; orientation: Gradient.Horizontal; GradientStop { position: 0; color: Theme.mauve } GradientStop { position: 1; color: Theme.sapphire } }
-                        Label { anchors.centerIn: parent; text: modelData.t; color: current ? Theme.base : Theme.text; font.weight: current ? Font.DemiBold : Font.Normal }
-                        MouseArea {
-                            anchors.fill: parent; enabled: !current && !card.gpuBusy; cursorShape: Qt.PointingHandCursor
-                            onClicked: { card.gpuBusy = true; gpuSwitch.mode = modelData.m; gpuSwitch.running = true }
+                implicitHeight: Theme.fs(40); radius: height / 2
+                color: Theme.alpha(Theme.surface, 0.6)
+                border.width: 1; border.color: Theme.border
+                readonly property var modes: [{ m: "integrated", t: "Integrated" }, { m: "hybrid", t: "Hybrid" }, { m: "nvidia", t: "NVIDIA" }]
+                readonly property int idx: Math.max(0, modes.findIndex(o => o.m === (card.gpuPending || card.gpuMode)))
+                Rectangle {
+                    y: 3; height: parent.height - 6; radius: height / 2
+                    width: (seg.width - 6) / 3
+                    x: 3 + width * seg.idx
+                    Behavior on x { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                    gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: Theme.mauve } GradientStop { position: 1; color: Theme.sapphire } }
+                }
+                Row {
+                    anchors.fill: parent; anchors.margins: 3
+                    Repeater {
+                        model: seg.modes
+                        Item {
+                            required property var modelData
+                            required property int index
+                            width: parent.width / 3; height: parent.height
+                            Label { anchors.centerIn: parent; text: modelData.t; font.pixelSize: Theme.fs(12)
+                                    color: index === seg.idx ? Theme.base : Theme.text; font.weight: index === seg.idx ? Font.DemiBold : Font.Normal }
+                            MouseArea {
+                                anchors.fill: parent; enabled: index !== seg.idx && !card.gpuBusy; cursorShape: Qt.PointingHandCursor
+                                onClicked: { card.gpuBusy = true; gpuSwitch.mode = modelData.m; gpuSwitch.running = true }
+                            }
                         }
                     }
                 }
             }
-        }
-
-        Rectangle {
-            visible: card.menu === "" || card.menu === "sound"
-            Layout.fillWidth: true
-            implicitHeight: sliders.implicitHeight
-            radius: Theme.radiusCard
-            color: "transparent"
-            ColumnLayout {
-                id: sliders
-                anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
-                spacing: 8
-        Slide {
-            Layout.fillWidth: true
-            icon: Theme.icon.bright
-            value: card.brightness
-            onMoved: v => { card.brightness = Math.max(0.05, v); card.run("brightnessctl -q set " + Math.round(card.brightness * 100) + "%") }
-        }
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 8
-            Slide {
-                Layout.fillWidth: true
-                icon: card.sink?.audio?.muted ? Theme.icon.volOff : Theme.icon.vol
-                value: card.sink?.audio?.volume ?? 0
-                onMoved: v => { if (card.sink?.audio) card.sink.audio.volume = v }
-            }
-            // sound devices dropdown
-            Rectangle {
-                implicitWidth: Theme.fs(38); implicitHeight: implicitWidth; radius: width / 2
-                color: card.menu === "sound" ? Theme.alpha(Theme.mauve, 0.22) : sndMa.containsMouse ? Theme.hover : "transparent"
-                border.width: 1; border.color: card.menu === "sound" ? Theme.alpha(Theme.mauve, 0.6) : Theme.border
-                Ico { anchors.centerIn: parent; text: "\u{f0140}"; rotation: card.menu === "sound" ? 180 : 0; color: Theme.muted; font.pixelSize: Theme.fs(17)
-                      Behavior on rotation { NumberAnimation { duration: 150 } } }
-                MouseArea { id: sndMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: card.openMenu("sound") }
-            }
-        }
-            }
-        }
-
-        SoundMenu { visible: card.menu === "sound" }
-
-        // ---------------- footer: battery, settings, screenshot
-        RowLayout {
-            visible: card.menu === ""
-            Layout.fillWidth: true
-            spacing: 8
-            Rectangle {
-                visible: UPower.displayDevice?.isLaptopBattery ?? false
-                implicitHeight: Theme.fs(36); implicitWidth: batRow.implicitWidth + 24; radius: height / 2
-                color: Theme.subtle; border.width: 1; border.color: Theme.border
-                Row {
-                    id: batRow; anchors.centerIn: parent; spacing: 6
-                    readonly property var dev: UPower.displayDevice
-                    readonly property bool charging: dev?.state === UPowerDeviceState.Charging || dev?.state === UPowerDeviceState.FullyCharged
-                    Ico { anchors.verticalCenter: parent.verticalCenter; text: batRow.charging ? Theme.icon.charging : "\u{f0079}"
-                          color: (batRow.dev?.percentage ?? 1) < 0.2 && !batRow.charging ? Theme.red : Theme.green; font.pixelSize: Theme.fs(15) }
-                    Label {
-                        anchors.verticalCenter: parent.verticalCenter; font.pixelSize: Theme.fs(12)
-                        readonly property real secs: batRow.charging ? (batRow.dev?.timeToFull ?? 0) : (batRow.dev?.timeToEmpty ?? 0)
-                        text: Math.round((batRow.dev?.percentage ?? 0) * 100) + "%"
-                            + (secs > 0 ? "  ·  " + Math.floor(secs / 3600) + "h " + Math.floor(secs % 3600 / 60) + "m " + (batRow.charging ? "to full" : "left") : "")
-                    }
-                }
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Sys.openSettings("power") }
-            }
-            Item { Layout.fillWidth: true }
-            RoundBtn { glyph: "\u{f0d5d}"; onClicked: { Sys.panel = ""; shotDelay.start() } }
-            RoundBtn { glyph: "\u{f08bb}"; onClicked: Sys.openSettings("") }
-            Timer { id: shotDelay; interval: 250; onTriggered: Shot.open() }
         }
     }
 }
