@@ -224,7 +224,7 @@ A command that runs over 10 s sends a notification when it finishes, if kitty is
 ## Notes
 
 - **Colour schemes**: `Super+T`, or `~/.config/hypr/scripts/theme.sh <name>` (catppuccin, rosepine, tokyonight, kanagawa, everforest). Switching changes the bar and popups, wallpaper, window borders, kitty, rofi and the lock screen at once; the choice is saved in `~/.local/state/rice/theme`. Palettes are in `hypr/themes/<name>.colors`: copy one to add your own scheme. Light mode (Dark Style off) uses Catppuccin Latte for every scheme.
-- **Wallpapers**: one per scheme in `hypr/wallpapers/`, drawn by `make-themes.py` (`python3 make-themes.py [name]`). To use your own (for example from Gemini), drop the image in `hypr/wallpapers/` and set `wallpaper = <file>` in that scheme's `.colors` file.
+- **Wallpapers**: one per scheme in `hypr/wallpapers/` (`night.png` for Catppuccin; the others are Gemini images, 1920×1080). To use a different image, drop it in `hypr/wallpapers/` and set `wallpaper = <file>` in that scheme's `.colors` file.
 
 - Clipboard history keeps text and images (newest 200) through cliphist, which is started by the shell. Image thumbnails are cached in `~/.cache/rice-clip`; pins live in `~/.local/share/rice-clip`. Password managers that mark copies as sensitive are not saved.
 
