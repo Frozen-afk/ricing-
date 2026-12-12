@@ -22,6 +22,9 @@ Card {
     property bool gpuBusy: false
 
     property bool rebootMenu: false
+    property string menu: ""          // open dropdown: wifi | bt | power | sound
+    onVisibleChanged: if (!visible) menu = ""
+    function openMenu(m) { menu = menu === m ? "" : m }
 
     PwObjectTracker { objects: [card.sink] }
 
@@ -167,6 +170,7 @@ Card {
                 title: "Wi-Fi"
                 sub: Sys.s.wifi ? (Sys.s.ssid || "Not connected") : "Off"
                 on: Sys.s.wifi
+                menu: true; menuOpen: card.menu === "wifi"; onMenuClicked: card.openMenu("wifi")
                 onClicked: card.run("nmcli radio wifi " + (Sys.s.wifi ? "off" : "on"))
             }
             Toggle {
@@ -176,6 +180,7 @@ Card {
                 title: "Bluetooth"
                 sub: !card.adapter ? "No adapter" : !card.adapter.enabled ? "Off" : card.btDev ? card.btDev.name : "On"
                 on: card.adapter?.enabled ?? false
+                menu: true; menuOpen: card.menu === "bt"; onMenuClicked: card.openMenu("bt")
                 onClicked: card.adapter.enabled = !card.adapter.enabled
             }
             Toggle {
@@ -206,16 +211,41 @@ Card {
                 Layout.fillWidth: true
                 usable: PowerProfiles.hasPerformanceProfile
                 icon: Theme.icon.perf
-                title: "Performance"
-                sub: PowerProfiles.profile === PowerProfile.Performance ? "On" : PowerProfiles.profile === PowerProfile.PowerSaver ? "Power saver" : "Balanced"
+                title: "Power Mode"
+                sub: PowerProfiles.profile === PowerProfile.Performance ? "Performance" : PowerProfiles.profile === PowerProfile.PowerSaver ? "Power saver" : "Balanced"
+                menu: true; menuOpen: card.menu === "power"; onMenuClicked: card.openMenu("power")
                 on: PowerProfiles.profile === PowerProfile.Performance
                 onClicked: PowerProfiles.profile = on ? PowerProfile.Balanced : PowerProfile.Performance
             }
         }
 
+        // ---------------- dropdowns (one at a time, like GNOME)
+        WifiMenu { visible: card.menu === "wifi" }
+        BtMenu { visible: card.menu === "bt" }
+        MenuPanel {
+            visible: card.menu === "power"
+            icon: Theme.icon.perf; title: "Power Mode"
+            subtitle: "Balance performance and battery life"
+            settingsPage: "power"
+            settingsLabel: "Power Settings"
+            Repeater {
+                model: [{ p: PowerProfile.Performance, t: "Performance", s: "Fastest, uses more battery", i: "\u{f14de}", c: Theme.red },
+                        { p: PowerProfile.Balanced, t: "Balanced", s: "Standard performance and power use", i: "\u{f05d1}", c: Theme.mauve },
+                        { p: PowerProfile.PowerSaver, t: "Power Saver", s: "Lower performance, longer battery", i: "\u{f032a}", c: Theme.green }]
+                MenuItem {
+                    required property var modelData
+                    visible: modelData.p !== PowerProfile.Performance || PowerProfiles.hasPerformanceProfile
+                    icon: modelData.i; title: modelData.t; subtitle: modelData.s; tint: modelData.c
+                    checked: PowerProfiles.profile === modelData.p
+                    onClicked: PowerProfiles.profile = modelData.p
+                }
+            }
+        }
+
         // ---------------- GPU mode
+        // GPU mode, sliders and footer step aside while a dropdown is open, so the popup stays on screen
         ColumnLayout {
-            visible: card.gpuMode !== ""
+            visible: card.gpuMode !== "" && card.menu === ""
             Layout.fillWidth: true
             spacing: 6
             RowLayout {
@@ -254,6 +284,7 @@ Card {
         }
 
         Rectangle {
+            visible: card.menu === "" || card.menu === "sound"
             Layout.fillWidth: true
             implicitHeight: sliders.implicitHeight
             radius: Theme.radiusCard
@@ -268,14 +299,58 @@ Card {
             value: card.brightness
             onMoved: v => { card.brightness = Math.max(0.05, v); card.run("brightnessctl -q set " + Math.round(card.brightness * 100) + "%") }
         }
-        Slide {
+        RowLayout {
             Layout.fillWidth: true
-            icon: card.sink?.audio?.muted ? Theme.icon.volOff : Theme.icon.vol
-            value: card.sink?.audio?.volume ?? 0
-            onMoved: v => { if (card.sink?.audio) card.sink.audio.volume = v }
+            spacing: 8
+            Slide {
+                Layout.fillWidth: true
+                icon: card.sink?.audio?.muted ? Theme.icon.volOff : Theme.icon.vol
+                value: card.sink?.audio?.volume ?? 0
+                onMoved: v => { if (card.sink?.audio) card.sink.audio.volume = v }
+            }
+            // sound devices dropdown
+            Rectangle {
+                implicitWidth: Theme.fs(38); implicitHeight: implicitWidth; radius: width / 2
+                color: card.menu === "sound" ? Theme.alpha(Theme.mauve, 0.22) : sndMa.containsMouse ? Theme.hover : "transparent"
+                border.width: 1; border.color: card.menu === "sound" ? Theme.alpha(Theme.mauve, 0.6) : Theme.border
+                Ico { anchors.centerIn: parent; text: "\u{f0140}"; rotation: card.menu === "sound" ? 180 : 0; color: Theme.muted; font.pixelSize: Theme.fs(17)
+                      Behavior on rotation { NumberAnimation { duration: 150 } } }
+                MouseArea { id: sndMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: card.openMenu("sound") }
+            }
         }
             }
         }
 
+        SoundMenu { visible: card.menu === "sound" }
+
+        // ---------------- footer: battery, settings, screenshot
+        RowLayout {
+            visible: card.menu === ""
+            Layout.fillWidth: true
+            spacing: 8
+            Rectangle {
+                visible: UPower.displayDevice?.isLaptopBattery ?? false
+                implicitHeight: Theme.fs(36); implicitWidth: batRow.implicitWidth + 24; radius: height / 2
+                color: Theme.subtle; border.width: 1; border.color: Theme.border
+                Row {
+                    id: batRow; anchors.centerIn: parent; spacing: 6
+                    readonly property var dev: UPower.displayDevice
+                    readonly property bool charging: dev?.state === UPowerDeviceState.Charging || dev?.state === UPowerDeviceState.FullyCharged
+                    Ico { anchors.verticalCenter: parent.verticalCenter; text: batRow.charging ? Theme.icon.charging : "\u{f0079}"
+                          color: (batRow.dev?.percentage ?? 1) < 0.2 && !batRow.charging ? Theme.red : Theme.green; font.pixelSize: Theme.fs(15) }
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter; font.pixelSize: Theme.fs(12)
+                        readonly property real secs: batRow.charging ? (batRow.dev?.timeToFull ?? 0) : (batRow.dev?.timeToEmpty ?? 0)
+                        text: Math.round((batRow.dev?.percentage ?? 0) * 100) + "%"
+                            + (secs > 0 ? "  ·  " + Math.floor(secs / 3600) + "h " + Math.floor(secs % 3600 / 60) + "m " + (batRow.charging ? "to full" : "left") : "")
+                    }
+                }
+                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Sys.openSettings("power") }
+            }
+            Item { Layout.fillWidth: true }
+            RoundBtn { glyph: "\u{f0d5d}"; onClicked: { Sys.panel = ""; shotDelay.start() } }
+            RoundBtn { glyph: "\u{f08bb}"; onClicked: Sys.openSettings("") }
+            Timer { id: shotDelay; interval: 250; onTriggered: Shot.open() }
+        }
     }
 }

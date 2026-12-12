@@ -12,6 +12,12 @@ Singleton {
     property string panel: ""
     property bool caffeine: false
     property string panelMonitor: ""      // monitor the popup opens on (the focused one when toggled)
+    // open a GNOME Settings page (gnome-control-center only runs when it believes it is in GNOME)
+    function openSettings(page) {
+        panel = ""
+        Quickshell.execDetached(["env", "XDG_CURRENT_DESKTOP=GNOME", "gnome-control-center"].concat(page ? [page] : []))
+    }
+
     function toggle(name) {
         panelMonitor = Hyprland.focusedMonitor?.name ?? ""
         panel = panel === name ? "" : name

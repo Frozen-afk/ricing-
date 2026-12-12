@@ -107,6 +107,20 @@ Log out, click the gear icon, choose **Hyprland**.
 | `Super+Left drag` | Move window |
 | `Super+Right drag` | Resize window |
 
+### Quick settings (`Super+A`)
+
+| Where | Action |
+|---|---|
+| Tile | Turn Wi-Fi / Bluetooth / Do Not Disturb / Caffeine / Dark Style on or off |
+| Chevron on Wi-Fi | Nearby networks: click to connect (password asked inline), hover to disconnect or forget, refresh to rescan |
+| Chevron on Bluetooth | Paired devices with battery level: click to connect / disconnect, hover to forget; search to pair new ones |
+| Chevron on Power Mode | Performance / Balanced / Power Saver |
+| Chevron next to volume | Output device, microphone level and input device |
+| "… Settings" at the bottom of a dropdown | Opens that page of GNOME Settings |
+| Battery chip | Charge and time left; opens Power settings |
+| Camera / gear (bottom right) | Screenshot UI / GNOME Settings |
+| Lock / power (top right) | Lock / power menu (asks before restart, log out, shut down) |
+
 ### Clipboard (`Super+V`)
 
 | Key / mouse | Action |
