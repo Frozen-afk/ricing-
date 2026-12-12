@@ -249,6 +249,8 @@ A command that runs over 10 s sends a notification when it finishes, if kitty is
 
 ## Notes
 
+- **Popups** never grow past the bottom of the screen; when the content is taller (e.g. `Super+D` with music playing) it scrolls with the mouse wheel or touchpad, with a thin scroll bar on the right.
+
 - **On-screen display**: volume, mute, microphone mute, brightness, Caps Lock and Num Lock changes show a small pill at the bottom centre for 1.5 s (no bar icons, like your GNOME lock-keys setup).
 - **Wallpaper** fades smoothly when you switch colour scheme.
 

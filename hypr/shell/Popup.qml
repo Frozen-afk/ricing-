@@ -21,7 +21,9 @@ PanelWindow {
     anchors { top: true; left: side === "left"; right: side === "right" }
     margins { top: 16; left: 16; right: 16 }
     implicitWidth: col.implicitWidth + 2 * Theme.gap
-    implicitHeight: col.implicitHeight + 2 * Theme.gap
+    // never taller than the screen below the bar; taller content scrolls
+    readonly property real maxH: (screen?.height ?? 1080) - bar.implicitHeight - 10 - 16 - 16
+    implicitHeight: Math.min(col.implicitHeight + 2 * Theme.gap, maxH)
     exclusiveZone: 0
     color: "transparent"
     WlrLayershell.namespace: "rice-popup"
@@ -44,10 +46,28 @@ PanelWindow {
         focus: pop.open
         Keys.onEscapePressed: Sys.panel = ""
 
-        ColumnLayout {
-            id: col
+        Flickable {
+            id: flick
             anchors { fill: parent; margins: Theme.gap }
-            spacing: Theme.gap
+            contentWidth: width
+            contentHeight: col.implicitHeight
+            clip: true
+            interactive: contentHeight > height
+            boundsBehavior: Flickable.StopAtBounds
+            ColumnLayout {
+                id: col
+                width: flick.width
+                spacing: Theme.gap
+            }
+        }
+        // slim scroll indicator, only when the content does not fit
+        Rectangle {
+            visible: flick.interactive
+            anchors.right: parent.right; anchors.rightMargin: 4
+            y: Theme.gap + flick.visibleArea.yPosition * flick.height
+            width: 4; radius: 2
+            height: flick.visibleArea.heightRatio * flick.height
+            color: Theme.alpha(Theme.mauve, 0.5)
         }
     }
 }
