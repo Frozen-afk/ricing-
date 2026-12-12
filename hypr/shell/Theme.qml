@@ -20,6 +20,8 @@ Singleton {
     readonly property color mauve:    pick("#cba6f7", "#8839ef")
     readonly property color sapphire: pick("#74c7ec", "#209fb5")
     readonly property color green:    pick("#a6e3a1", "#40a02b")
+    readonly property color pink:     pick("#f5c2e7", "#ea76cb")
+    readonly property color teal:     pick("#94e2d5", "#179299")
     readonly property color yellow:   pick("#f9e2af", "#df8e1d")
     readonly property color red:      pick("#f38ba8", "#d20f39")
     readonly property color peach:    pick("#fab387", "#fe640b")

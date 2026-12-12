@@ -84,7 +84,7 @@ Log out, click the gear icon, choose **Hyprland**.
 | `Super+E` | Files (Nautilus) |
 | `Super+M` | Show / hide the background audio player |
 | `Super+V` | Clipboard history (needs cliphist), see below |
-| `Super+D` | System monitor + media |
+| `Super+D` | System monitor (OS and temperatures, CPU / memory / graphics / disk rings with live graphs, per-core load, network, busiest apps) + media |
 | `Super+C` | Calendar + weather |
 | `Super+N` | Notifications |
 | `Super+A` | Quick settings (Wi-Fi, Bluetooth, DND, caffeine, dark style, power, GPU mode, power menu) |

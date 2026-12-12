@@ -40,16 +40,23 @@ Singleton {
 
     // Icon for a window's app id. Tries the desktop entry, then the id itself, then its last part
     // ("com.microsoft.VSCode" -> "vscode"), so apps whose id and icon name differ still get an icon.
-    function appIcon(id) {
-        if (!id) return Quickshell.iconPath("application-x-executable")
+    // fallback=false returns "" when nothing matches (caller draws its own placeholder).
+    // Also matches by command name, so process names like "papers" find org.gnome.Papers.
+    function appIcon(id, fallback = true) {
+        const generic = () => fallback ? "file:///usr/share/icons/Adwaita/scalable/mimetypes/application-x-executable.svg" : ""
+        if (!id) return generic()
         const last = id.split(".").pop()
         const entry = DesktopEntries.heuristicLookup(id) ?? DesktopEntries.heuristicLookup(last)
+            ?? DesktopEntries.applications.values.find(e => {
+                const cmd = (e.command?.[0] ?? (e.execString || "").split(" ")[0]).split("/").pop()
+                return cmd === id || cmd === id.toLowerCase()
+            })
         for (const name of [entry?.icon, id, id.toLowerCase(), last, last.toLowerCase()]) {
             if (!name) continue
             const path = Quickshell.iconPath(name, true)
             if (path) return path
         }
-        return Quickshell.iconPath("application-x-executable")
+        return generic()
     }
 
     function gib(n) { return (n / 1073741824).toFixed(1) }

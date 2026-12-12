@@ -262,7 +262,7 @@ PanelWindow {
     // ---------------- popups
     Popup {
         bar: bar; name: "system"; side: "left"
-        SystemCard { Layout.preferredWidth: Theme.fs(600) }
+        SystemCard { Layout.preferredWidth: Theme.fs(680) }
         MediaCard { Layout.fillWidth: true }
     }
     Popup {
