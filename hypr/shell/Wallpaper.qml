@@ -11,15 +11,16 @@ PanelWindow {
     WlrLayershell.namespace: "wallpaper"
     color: Theme.base
 
-    // two images: the new wallpaper loads in the back one, then fades in over the old (scheme switch)
+    // two images: the new wallpaper loads in the hidden one, then fades in over the old (scheme switch)
+    id: wall
     property bool useA: true
-    property string want: Theme.wallpaper
-    onWantChanged: (useA ? b : a).source = want
-    Component.onCompleted: a.source = want
+    readonly property string want: Theme.wallpaper
+    onWantChanged: (useA ? b : a).source = "file://" + want
+    Component.onCompleted: a.source = "file://" + want
     Image { id: a; anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; smooth: true
-            opacity: useA ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.InOutQuad } }
-            onStatusChanged: if (status === Image.Ready && source == parent.want) parent.useA = true }
+            opacity: wall.useA ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.InOutQuad } }
+            onStatusChanged: if (status === Image.Ready && !wall.useA) wall.useA = true }
     Image { id: b; anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; smooth: true
-            opacity: useA ? 0 : 1; Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.InOutQuad } }
-            onStatusChanged: if (status === Image.Ready && source == parent.want) parent.useA = false }
+            opacity: wall.useA ? 0 : 1; Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.InOutQuad } }
+            onStatusChanged: if (status === Image.Ready && wall.useA) wall.useA = false }
 }

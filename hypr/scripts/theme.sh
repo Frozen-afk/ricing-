@@ -60,5 +60,5 @@ echo "bg+:${c[surface]},spinner:${c[accent2]},hl:${c[red]},fg:${c[text]},header:
 if [ -n "$1" ]; then
     hyprctl reload >/dev/null 2>&1 || true
     pkill -USR1 -x kitty 2>/dev/null || true
-    notify-send -a Theme -i preferences-desktop-theme "Theme" "${c[label]}" 2>/dev/null || true
+    notify-send -a Theme -i "$H/wallpapers/${c[wallpaper]}" "Theme" "${c[label]}" 2>/dev/null || true
 fi
