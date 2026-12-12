@@ -208,6 +208,9 @@ hl.window_rule({ name = "float-dialogs", match = { class = "^(pavucontrol|nm-con
 ------------------------------------------------------------------
 local mod = "SUPER"
 local ipc = shell .. " ipc call panel "
+-- 3-finger swipe up / down: workspace overview
+hl.gesture({ fingers = 3, direction = "up",   action = function() hl.exec_cmd(ipc .. "toggle overview") end })
+hl.gesture({ fingers = 3, direction = "down", action = function() hl.exec_cmd(ipc .. "close") end })
 local shot = H .. "/scripts/screenshot.sh"
 
 hl.bind(mod .. " + RETURN", hl.dsp.exec_cmd(terminal))
@@ -218,6 +221,7 @@ hl.bind(mod .. " + A",      hl.dsp.exec_cmd(ipc .. "toggle quick"))
 hl.bind(mod .. " + C",      hl.dsp.exec_cmd(ipc .. "toggle calendar"))
 hl.bind(mod .. " + Q",      hl.dsp.window.close())
 hl.bind(mod .. " + E",      hl.dsp.exec_cmd("nautilus"))
+hl.bind(mod .. " + TAB",    hl.dsp.exec_cmd(ipc .. "toggle overview"))   -- workspace overview
 hl.bind(mod .. " + T",      hl.dsp.exec_cmd(ipc .. "toggle themes"))     -- colour scheme + wallpaper picker
 hl.bind(mod .. " + V",      hl.dsp.exec_cmd(ipc .. "toggle clipboard"))  -- clipboard history (needs cliphist)
 hl.bind(mod .. " + SHIFT + V", hl.dsp.window.float({ action = "toggle" }))

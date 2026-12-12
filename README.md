@@ -83,6 +83,9 @@ Log out, click the gear icon, choose **Hyprland**.
 | `Super+P` | Project picker: `Enter` VS Code + terminal in that repo, `Alt+1` terminal only, `Alt+2` VS Code only |
 | `Super+E` | Files (Nautilus) |
 | `Super+M` | Show / hide the background audio player |
+| `Super+Tab` | Workspace overview: live window previews; click a window to focus it, click a tile to go there, drag a window onto another tile to move it, `1`–`9` jump, `←`/`→` switch, `Esc` close |
+| 3-finger swipe left / right | Previous / next workspace |
+| 3-finger swipe up / down | Open / close the workspace overview |
 | `Super+T` | Colour scheme picker (Catppuccin Mocha, Rosé Pine Moon, Tokyo Night Storm, Kanagawa Dragon, Everforest): click a card |
 | `Super+V` | Clipboard history (needs cliphist), see below |
 | `Super+D` | System monitor (OS and temperatures, CPU / memory / graphics / disk rings with live graphs, per-core load, network, busiest apps) + media |
@@ -222,6 +225,9 @@ Volume up/down/mute, mic mute, brightness up/down, play/pause, next, previous. T
 A command that runs over 10 s sends a notification when it finishes, if kitty is not focused.
 
 ## Notes
+
+- **On-screen display**: volume, mute, microphone mute, brightness, Caps Lock and Num Lock changes show a small pill at the bottom centre for 1.5 s (no bar icons, like your GNOME lock-keys setup).
+- **Wallpaper** fades smoothly when you switch colour scheme.
 
 - **Colour schemes**: `Super+T`, or `~/.config/hypr/scripts/theme.sh <name>` (catppuccin, rosepine, tokyonight, kanagawa, everforest). Switching changes the bar and popups, wallpaper, window borders, kitty, rofi, the lock screen, the starship prompt and fzf colours (new terminals) and Neovim (next start) at once; the choice is saved in `~/.local/state/rice/theme`. Palettes are in `hypr/themes/<name>.colors`: copy one to add your own scheme. Light mode (Dark Style off) uses Catppuccin Latte for every scheme.
 - **Wallpapers**: one per scheme in `hypr/wallpapers/` (`night.png` for Catppuccin; the others are Gemini images, 1920×1080). To use a different image, drop it in `hypr/wallpapers/` and set `wallpaper = <file>` in that scheme's `.colors` file.
