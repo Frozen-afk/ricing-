@@ -46,3 +46,11 @@ if [ "$(gsettings get org.gnome.desktop.interface color-scheme)" = "'prefer-dark
     systemctl --user restart xdg-desktop-portal-gtk
     systemctl --user unset-environment GTK_THEME
 fi
+
+# Open/save dialogs: use Nautilus's built-in file chooser (the dialog GNOME shows) instead of the
+# old GTK one. xdg-desktop-portal is restarted with its backend list pointed at hypr/xdg-portal/portals
+# (system backends + nautilus.portal + hyprland-portals.conf). Only this restart sees the variable,
+# and the portal is stopped at logout (hyprland.lua), so GNOME's session is unaffected.
+systemctl --user set-environment XDG_DESKTOP_PORTAL_DIR="$H/xdg-portal/portals"
+systemctl --user restart xdg-desktop-portal
+systemctl --user unset-environment XDG_DESKTOP_PORTAL_DIR

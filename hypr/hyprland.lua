@@ -69,7 +69,7 @@ end)
 
 -- Stop the session target on logout so nothing from Hyprland lingers into a GNOME login.
 hl.on("hyprland.shutdown", function()
-    os.execute("systemctl --user stop hyprland-session.target xdg-desktop-portal-gtk")
+    os.execute("systemctl --user stop hyprland-session.target xdg-desktop-portal xdg-desktop-portal-gtk")
 end)
 
 ------------------------------------------------------------------
@@ -182,8 +182,10 @@ end)
 -- images, video and archives pop up in a centred floating window like on GNOME
 hl.window_rule({ name = "viewers-float", match = { class = "^(org.gnome.(Loupe|Showtime|FileRoller)|eog|mpv)$" },
                  float = true, size = "(monitor_w*0.62) (monitor_h*0.78)", center = true })
--- file open/save dialogs: centred floating window instead of a tile
-hl.window_rule({ name = "file-dialogs", match = { class = "^xdg-desktop-portal-gtk$" }, float = true, size = "(monitor_w*0.55) (monitor_h*0.7)", center = true })
+-- file open/save dialogs (Nautilus's chooser, or the GTK one as fallback): centred floating window.
+-- Normal Nautilus windows start with the title "Loading…", so the second rule keeps those tiled.
+hl.window_rule({ name = "file-dialogs", match = { class = "^(xdg-desktop-portal-gtk|org.gnome.Nautilus)$" }, float = true, size = "(monitor_w*0.6) (monitor_h*0.72)", center = true })
+hl.window_rule({ name = "nautilus-tiled", match = { class = "^org.gnome.Nautilus$", initial_title = "^Loading…$" }, float = false })
 hl.window_rule({ name = "float-dialogs", match = { class = "^(pavucontrol|nm-connection-editor|blueman-manager|org.gnome.Calculator)$" }, float = true })
 
 ------------------------------------------------------------------
